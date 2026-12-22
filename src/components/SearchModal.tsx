@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { UnitData } from '../types';
 import { StarBadge } from './PyqCard';
+import { stripMarkdown } from './MathText';
 
 interface SearchResult {
   kind: 'topic' | 'subsection' | 'pyq';
@@ -55,8 +56,8 @@ export const SearchModal: React.FC<{
             unitId: u.id,
             unitNumber: u.number,
             targetId: `${t.id}-sub-${si}`,
-            title: `${t.number} · ${s.heading}`,
-            snippet: s.paragraphs[0]?.replace(/\$/g, '').slice(0, 140) || t.title,
+            title: `${t.number} · ${stripMarkdown(s.heading)}`,
+            snippet: stripMarkdown(s.paragraphs[0] || '').slice(0, 140) || t.title,
             stars: t.stars,
             badge: `Unit ${u.number} · Section`,
             searchBody: `${s.heading} ${s.paragraphs.join(' ')} ${s.callout?.title || ''} ${t.title}`.toLowerCase(),
@@ -68,7 +69,7 @@ export const SearchModal: React.FC<{
             unitId: u.id,
             unitNumber: u.number,
             targetId: `pyq-${p.id}`,
-            title: p.question.replace(/\$/g, ''),
+            title: stripMarkdown(p.question),
             snippet: `${p.years.join(', ')} · ${p.marks}`,
             stars: p.stars,
             badge: p.isModelExpected ? `Unit ${u.number} · Model Q` : `Unit ${u.number} · PYQ`,

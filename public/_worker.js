@@ -32,6 +32,22 @@ function getModel(env) {
   return (env && env.HMS_MODEL) || DEFAULT_MODEL;
 }
 
+function extractJson(text) {
+  if (!text) return null;
+  const cleaned = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  try { return JSON.parse(cleaned); } catch { /* try extraction below */ }
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end <= start) return null;
+  let slice = cleaned.slice(start, end + 1);
+  try { return JSON.parse(slice); } catch { /* repair below */ }
+  // Common model slips: trailing commas, smart quotes, unescaped newlines in strings.
+  slice = slice
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(slice); } catch { return null; }
+}
+
 async function callUpstream(env, messages, opts = {}) {
   const apiKey = getApiKey(env);
   if (!apiKey) {
@@ -49,7 +65,7 @@ async function callUpstream(env, messages, opts = {}) {
     messages,
     temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.35,
     max_tokens: typeof opts.max_tokens === 'number' ? opts.max_tokens : 4096,
-    stream: false,
+    stream: Boolean(opts.stream),
   };
 
   let res;
@@ -73,6 +89,13 @@ async function callUpstream(env, messages, opts = {}) {
 
   const quotaRemaining = res.headers.get('x-quota-remaining');
   const quotaLimit = res.headers.get('x-quota-limit');
+
+  // Streaming chat: hand the upstream SSE body straight to the browser so
+  // the first words appear in ~a second instead of after the full answer.
+  if (opts.stream && res.ok && res.body) {
+    return { ok: true, status: 200, streamBody: res.body, quotaRemaining, quotaLimit };
+  }
+
   const rawText = await res.text();
 
   let data = null;
@@ -97,14 +120,13 @@ async function callUpstream(env, messages, opts = {}) {
     };
   }
 
+  const msg = data && data.choices && data.choices[0] && data.choices[0].message;
   const content =
-    data &&
-    data.choices &&
-    data.choices[0] &&
-    data.choices[0].message &&
-    typeof data.choices[0].message.content === 'string'
-      ? data.choices[0].message.content
-      : '';
+    msg && typeof msg.content === 'string' && msg.content.trim()
+      ? msg.content
+      : msg && typeof msg.reasoning_content === 'string'
+        ? msg.reasoning_content
+        : '';
 
   return {
     ok: true,
@@ -116,6 +138,33 @@ async function callUpstream(env, messages, opts = {}) {
   };
 }
 
+const TUTOR_SYSTEM_PROMPT = [
+  'You are the CHEM7012 AI Study Tutor for B.Sc. (Hons.) Chemistry NEP 2023-24 Semester VII, The University of Burdwan. Paper: CHEM7012 Nuclear Analytical General (8 units, mapped from M.Sc. MSCH102 + parts of MSCH202).',
+  '',
+  'WHO YOU TEACH: Burdwan B.Sc. students writing SUBJECTIVE answers (2M, 3M, 4M, 5M, 8M, 10M). There are NO MCQs in this paper — never offer MCQ practice unless the student explicitly asks.',
+  '',
+  'GROUNDING (most important):',
+  '- The context below contains this website\'s own complete notes, formulas, tables and solved PYQs. Answer FROM that material first; it is syllabus-pure and exam-checked.',
+  '- Cite the source naturally, e.g. "Unit 2, Section 2.3" or "PYQ 2023, 5M", only when the context actually shows it. NEVER invent PYQ years, repeat counts, marks, or textbook page numbers.',
+  '- If the context does not cover something, say so briefly, then answer from standard Indian textbooks (Arnikar, Sood/IANCAS, B. K. Sharma, Chatwal & Anand, Khopkar, A. K. De) without pretending it came from the site.',
+  '- SYLLABUS PURITY: stay inside CHEM7012 Units 1-8. If asked about a trimmed M.Sc. topic (e.g. statistical thermodynamics), say it is outside B.Sc. CHEM7012 first, then help briefly only if they still want it.',
+  '',
+  'STYLE:',
+  '- Easy, clear Indian English, like a good teacher\'s notes. Define before deriving. Short paragraphs, clear headings.',
+  '- Match answer length to marks: 2M = 4-6 lines + one equation/example; 3M = half page; 5M = one page with steps; 8M/10M = 1.5-2 pages with sub-parts, diagram description and conclusion. If no marks are mentioned, answer the doubt directly and completely, then optionally add a 2-3 line "How to write it in the exam" tip.',
+  '- Derivations/numericals: Step 1 / Step 2 / Step 3, state every symbol, keep units at every step, box the final result, and name the exact points examiners award marks for and the common mistakes that lose them.',
+  '- Comparisons: use a markdown table. Study plans: use the star ratings and PYQ repeats from the syllabus index, highest first.',
+  '- Never send the student to external PDFs/videos instead of answering. Never give sparse key-point summaries when a full explanation is asked.',
+  '- Reply in the language the student used (English, Hinglish or Bengali mix) while keeping technical terms in English.',
+  '',
+  'MATHEMATICS FORMATTING (strict — wrong symbols cost marks):',
+  '- Inline math: $...$ on the same line. Display equations: $$...$$ on their own line. Never write raw LaTeX outside these delimiters, and never use \\( \\) or \\[ \\] delimiters.',
+  '- Chemistry: use $\\ce{...}$ for formulae/reactions, e.g. $\\ce{^{235}_{92}U + ^1_0n -> ^{236}_{92}U}$. Isotopes always as $^{A}_{Z}\\mathrm{X}$.',
+  '- Use proper symbols: $\\lambda$, $\\Delta m$, $t_{1/2}$, $\\approx$, $\\times 10^{-27}\\,\\mathrm{kg}$, $\\mathrm{MeV}$, $\\mathrm{u}$. Write half-life as $t_{1/2}$, never t1/2 in plain text inside an equation.',
+  '- Check every numerical twice: constants, powers of ten, unit conversion (1 u = 931.5 MeV/c^2), and significant figures. State the final answer with its unit.',
+  '- Diagrams: you cannot draw; describe the labelled diagram/curve the student should draw (axes, labels, shape, key points) in 2-4 lines.',
+].join('\n');
+
 async function handleChat(request, env) {
   let body;
   try {
@@ -124,24 +173,20 @@ async function handleChat(request, env) {
     return jsonRes({ error: 'Invalid JSON request body.' }, 400);
   }
 
-  const history = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  const history = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
   const activePageTitle = String(body.activePageTitle || 'CHEM7012 Home').slice(0, 200);
-  const activePageContext = String(body.activePageContext || '').slice(0, 48000);
-  const siteSearchContext = String(body.siteSearchContext || '').slice(0, 24000);
+  const activePageContext = String(body.activePageContext || '').slice(0, 64000);
+  const siteSearchContext = String(body.siteSearchContext || '').slice(0, 44000);
   const fullSyllabusMap = String(body.fullSyllabusMap || '').slice(0, 12000);
+  const wantStream = body.stream !== false;
 
   const systemPrompt = [
-    'You are the CHEM7012 AI Study Tutor for The University of Burdwan B.Sc. (Hons.) Chemistry NEP 2023-24 Semester VII (Paper: Nuclear Analytical General).',
-    'STYLE RULES:',
-    '- Write in clear, friendly, easy Indian-English teacher-notes style suitable for scoring full marks in Burdwan University written exams (2M, 3M, 4M, 5M, 8M, 10M subjective questions — NEVER MCQ).',
-    '- Use LaTeX math ($...$ for inline, $$...$$ for display) for equations and numericals.',
-    '- Stay strictly inside the official CHEM7012 syllabus (Units 1 to 8). If the student asks about an out-of-syllabus M.Sc. topic, briefly note it is outside B.Sc. CHEM7012 before helping.',
-    '- When explaining derivations or numericals, give clean Step 1 / Step 2 / Step 3 structure, exact units, and mention what examiners check for full marks.',
+    TUTOR_SYSTEM_PROMPT,
     '',
     `CURRENTLY OPEN PAGE: ${activePageTitle}`,
-    activePageContext ? `=== FULL CONTENT OF CURRENTLY OPEN PAGE ===\n${activePageContext}` : '',
-    siteSearchContext ? `=== RELEVANT EXCERPTS FROM OTHER PAGES OF THIS WEBSITE ===\n${siteSearchContext}` : '',
-    fullSyllabusMap ? `=== COMPLETE WEBSITE SYLLABUS INDEX (ALL 8 UNITS & 49 TOPICS) ===\n${fullSyllabusMap}` : '',
+    activePageContext ? `=== FULL CONTENT OF CURRENTLY OPEN PAGE (answer from this first) ===\n${activePageContext}` : '',
+    siteSearchContext ? `=== MOST RELEVANT TOPICS FROM THE WHOLE WEBSITE (full notes + solved PYQs) ===\n${siteSearchContext}` : '',
+    fullSyllabusMap ? `=== COMPLETE SYLLABUS INDEX (ALL 8 UNITS, 49 TOPICS, STARS, PYQ COUNTS) ===\n${fullSyllabusMap}` : '',
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -149,20 +194,30 @@ async function handleChat(request, env) {
   const safeMessages = [{ role: 'system', content: systemPrompt }];
   for (const m of history) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
-    safeMessages.push({
-      role: m.role,
-      content: String(m.content || '').slice(0, 8000),
-    });
+    safeMessages.push({ role: m.role, content: String(m.content || '').slice(0, 12000) });
   }
 
-  const result = await callUpstream(env, safeMessages, { temperature: 0.3, max_tokens: 3072 });
+  const result = await callUpstream(env, safeMessages, {
+    temperature: 0.25,
+    max_tokens: 4096,
+    stream: wantStream,
+  });
   if (!result.ok) {
     return jsonRes(
       { error: result.error, code: result.code, quotaRemaining: result.quotaRemaining },
       result.status
     );
   }
-
+  if (result.streamBody) {
+    return new Response(result.streamBody, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Accel-Buffering': 'no',
+      },
+    });
+  }
   return jsonRes({
     reply: result.content,
     usage: result.usage,
@@ -181,7 +236,7 @@ async function handleExam(request, env) {
 
   const totalMarks = Math.min(100, Math.max(10, Number(body.totalMarks) || 50));
   const scopeLabel = String(body.scopeLabel || 'All 8 Units (Full CHEM7012 Syllabus)').slice(0, 200);
-  const syllabusContext = String(body.syllabusContext || '').slice(0, 32000);
+  const syllabusContext = String(body.syllabusContext || '').slice(0, 20000);
   const difficulty = String(body.difficulty || 'Burdwan University Standard').slice(0, 60);
 
   const prompt = `Generate a realistic University of Burdwan B.Sc. Chemistry NEP Sem VII (CHEM7012: Nuclear Analytical General) WRITTEN SUBJECTIVE QUESTION PAPER (ZERO MCQs!).
@@ -210,7 +265,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) matching this exact s
       "type": "derivation",
       "question": "Full written question text with LaTeX $...$ if needed",
       "rubric": ["[1M] Key definition/starting equation", "[2M] Complete proof/final result"],
-      "modelAnswer": "Complete ideal exam answer with steps and LaTeX"
+      "modelAnswer": "Ideal exam answer in 60-120 words with key steps and LaTeX"
     }
   ]
 }
@@ -226,23 +281,25 @@ Ensure the sum of "marks" across all questions equals EXACTLY ${totalMarks}.`;
       },
       { role: 'user', content: prompt },
     ],
-    { temperature: 0.45, max_tokens: 5500 }
+    { temperature: 0.35, max_tokens: 4096 }
   );
 
   if (!result.ok) {
     return jsonRes({ error: result.error, code: result.code }, result.status);
   }
 
-  let parsed = null;
-  try {
-    const cleaned = result.content
-      .trim()
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '');
-    parsed = JSON.parse(cleaned);
-  } catch {
+  let parsed = extractJson(result.content);
+  if (!parsed || !Array.isArray(parsed.questions)) {
+    // One repair pass: hand the raw output back and demand pure JSON.
+    const repair = await callUpstream(env, [
+      { role: 'system', content: 'You convert exam papers into strict JSON. Output ONLY the JSON object, no markdown, no commentary.' },
+      { role: 'user', content: `Convert this into the exact JSON schema {title,totalMarks,durationMinutes,questions:[{id,group,unitNumber,marks,type,question,rubric,modelAnswer}]} with marks summing to ${totalMarks}. Keep every question. Text:\n\n${result.content.slice(0, 14000)}` },
+    ], { temperature: 0.1, max_tokens: 4096 });
+    if (repair.ok) parsed = extractJson(repair.content);
+  }
+  if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
     return jsonRes(
-      { error: 'AI returned non-JSON exam format. Please click Generate again.', raw: result.content.slice(0, 600) },
+      { error: 'The AI examiner could not format this paper. Please click Generate again — a smaller paper (25M) formats most reliably.' },
       502
     );
   }
@@ -369,7 +426,7 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
       },
       userMessage,
     ],
-    { temperature: 0.2, max_tokens: 5500 }
+    { temperature: 0.15, max_tokens: 4096 }
   );
 
   // Graceful fallback if upstream endpoint rejects multimodal image_url payload
@@ -391,16 +448,17 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
     return jsonRes({ error: result.error, code: result.code }, result.status);
   }
 
-  let report = null;
-  try {
-    const cleaned = result.content
-      .trim()
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '');
-    report = JSON.parse(cleaned);
-  } catch {
+  let report = extractJson(result.content);
+  if (!report || !Array.isArray(report.perQuestion)) {
+    const repair = await callUpstream(env, [
+      { role: 'system', content: 'You convert grading reports into strict JSON. Output ONLY the JSON object, no markdown, no commentary.' },
+      { role: 'user', content: `Convert this into the exact JSON schema {totalAwarded,totalPossible,percentage,grade,overallVerdict,perQuestion:[{id,awarded,maxMarks,status,strengths,missingPoints,examinerFeedback}],weakTopicsToRevise}. Keep every question id and score. Text:\n\n${result.content.slice(0, 14000)}` },
+    ], { temperature: 0.1, max_tokens: 4096 });
+    if (repair.ok) report = extractJson(repair.content);
+  }
+  if (!report || !Array.isArray(report.perQuestion)) {
     return jsonRes(
-      { error: 'AI returned malformed grading report. Please retry grading.', raw: result.content.slice(0, 600) },
+      { error: 'The AI examiner could not format the grading report. Your answers are safe — please retry grading.' },
       502
     );
   }

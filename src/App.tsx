@@ -36,6 +36,7 @@ import { SearchModal } from './components/SearchModal';
 import { UnitSimulator } from './components/Simulators';
 import { UnitConceptAnimation } from './components/ConceptAnimations';
 import { AiTutorSidebar } from './components/AiTutorSidebar';
+import { AiChat } from './components/AiChat';
 import { AiExamCenter } from './components/AiExamCenter';
 import { HomePage } from './components/HomePage';
 import { StudyToolkit, ToolkitTab } from './components/StudyToolkit';
@@ -56,6 +57,7 @@ import {
 
 type ActivePage =
   | { kind: 'home' }
+  | { kind: 'ai' }
   | { kind: 'pyq-bank' }
   | { kind: 'exam' }
   | { kind: 'toolkit'; tab: ToolkitTab }
@@ -112,7 +114,11 @@ export const App: React.FC = () => {
   });
 
   // Start on the stunning animated Home Showcase page!
-  const [page, setPage] = useState<ActivePage>({ kind: 'home' });
+  const [page, setPage] = useState<ActivePage>(() =>
+    typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/ai'
+      ? { kind: 'ai' }
+      : { kind: 'home' }
+  );
   const [viewMode, setViewMode] = useState<ViewMode>('full');
   const [recallMode, setRecallMode] = useState(false);
 
@@ -259,8 +265,14 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [page]);
 
-  const cycleTheme = () => setTheme((t) => (t === 'paper' ? 'midnight' : t === 'midnight' ? 'sepia' : 'paper'));
-  const cycleFontSize = () => setFontSize((f) => (f === 'normal' ? 'large' : f === 'large' ? 'xl' : 'normal'));
+  // Preserve reading position across theme/font changes.
+  const keepScroll = (fn: () => void) => {
+    const y = window.scrollY;
+    fn();
+    window.requestAnimationFrame(() => window.scrollTo({ top: y }));
+  };
+  const cycleTheme = () => keepScroll(() => setTheme((t) => (t === 'paper' ? 'midnight' : t === 'midnight' ? 'sepia' : 'paper')));
+  const cycleFontSize = () => keepScroll(() => setFontSize((f) => (f === 'normal' ? 'large' : f === 'large' ? 'xl' : 'normal')));
 
   const handleAddAnnotation = useCallback((ann: SavedAnnotation) => setAnnotations((prev) => [...prev, ann]), []);
   const handleRemoveAnnotation = useCallback((id: string) => setAnnotations((prev) => prev.filter((a) => a.id !== id)), []);
@@ -459,6 +471,17 @@ export const App: React.FC = () => {
       </button>
 
       <button
+        className={`unit-nav-btn ${page.kind === 'ai' ? 'active' : ''}`}
+        onClick={() => { setPage({ kind: 'ai' }); setDrawerOpen(false); window.history.pushState(null, '', '/ai'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+      >
+        <span className="unit-dot" style={{ background: '#0f5e52' }}><Bot size={13} /></span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>AI Study Tutor</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)' }}>Saved chats · reads all 8 units</div>
+        </div>
+      </button>
+
+      <button
         className={`unit-nav-btn ${page.kind === 'pyq-bank' ? 'active' : ''}`}
         onClick={() => { setPage({ kind: 'pyq-bank' }); setDrawerOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
       >
@@ -651,6 +674,27 @@ export const App: React.FC = () => {
             />
           )}
 
+          {/* ================= DEDICATED AI TUTOR PAGE (/ai) ================= */}
+          {page.kind === 'ai' && (
+            <section className="ai-page">
+              <div className="hero-banner" style={{ padding: '24px 26px', marginBottom: 16 }}>
+                <div className="hero-eyebrow"><Bot size={13} /> CHEM7012 AI Study Tutor</div>
+                <h1 style={{ fontSize: 'clamp(1.38rem, 2.5vw, 1.78rem)' }}>Ask anything from the syllabus</h1>
+                <p style={{ margin: '8px 0 0', fontSize: '0.94rem', lineHeight: 1.65, color: 'var(--text-muted)' }}>
+                  Answers are grounded in this site's complete notes, formulas and solved PYQs across all 8 units,
+                  written for Burdwan subjective 2M–10M exams. Chats are saved in your browser — keep many, start new ones any time.
+                </p>
+              </div>
+              <AiChat
+                units={ALL_UNITS}
+                activePageTitle="CHEM7012 AI Tutor page"
+                activeUnit={null}
+                katexReady={katexReady}
+                variant="page"
+              />
+            </section>
+          )}
+
           {/* ================= AI WRITTEN EXAM & GRADER ================= */}
           {page.kind === 'exam' && (
             <AiExamCenter units={ALL_UNITS} katexReady={katexReady} />
@@ -684,7 +728,7 @@ export const App: React.FC = () => {
                 <div className="hero-eyebrow"><Award size={13} /> Strictly In-Syllabus Burdwan 2020–2024 Written PYQs + Model Qs</div>
                 <h1 style={{ fontSize: 'clamp(1.38rem, 2.5vw, 1.78rem)' }}>Complete Solved Written PYQ Bank ({allBankPyqs.length} Questions)</h1>
                 <p style={{ margin: '8px 0 0', fontSize: '0.94rem', lineHeight: 1.65, color: 'var(--text-muted)' }}>
-                  Filter by exact <strong>Marks Weightage (`2–3M`, `4–5M`, `6–10M`)</strong>, <strong>Question Type</strong> (*Derivations, Numericals, Draw/Graph, Compare*), Star Priority, Year, or Unit.
+                  Filter by exact <strong>marks weightage (2–3M, 4–5M, 6–10M)</strong>, <strong>question type</strong> (derivations, numericals, draw/graph, compare), star priority, year, or unit. Tap a question to reveal its solved answer.
                 </p>
               </div>
 
@@ -759,7 +803,7 @@ export const App: React.FC = () => {
                       stickyNote={stickyNotes[item.pyq.id] || ''}
                       onUpdateSticky={updateSticky}
                       katexReady={katexReady}
-                      defaultExpanded={true}
+                      defaultExpanded={false}
                     />
                   </div>
                 ))
@@ -911,7 +955,7 @@ export const App: React.FC = () => {
                                 <span style={{ color: activeUnit.accent, fontFamily: "'IBM Plex Mono', monospace", fontSize: '0.9rem' }}>
                                   {topic.number}.{sIdx + 1}
                                 </span>
-                                <span>{sub.heading}</span>
+                                <span><MathText text={sub.heading} katexReady={katexReady} /></span>
                               </h3>
                               {sub.paragraphs.map((para, pIdx) => (
                                 <p key={pIdx}><MathText text={para} katexReady={katexReady} /></p>
@@ -1055,7 +1099,7 @@ export const App: React.FC = () => {
                   </a>
                   {t.sections.map((s, si) => (
                     <a key={si} href={`#${t.id}-sub-${si}`} className="toc-link" style={{ paddingLeft: 16, fontSize: '0.75rem', opacity: 0.85 }}>
-                      {s.heading}
+                      <MathText text={s.heading} katexReady={katexReady} />
                     </a>
                   ))}
                 </div>

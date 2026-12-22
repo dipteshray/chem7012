@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Award,
   CheckCircle2,
@@ -255,6 +255,8 @@ export const AiExamCenter: React.FC<{
   const [paper, setPaper] = useState<ExamPaper | null>(null);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
+  const [busySeconds, setBusySeconds] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   // Exam timer
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -273,6 +275,29 @@ export const AiExamCenter: React.FC<{
   const [report, setReport] = useState<GradeReport | null>(null);
   const [selfScores, setSelfScores] = useState<Record<string, number>>({});
   const [showSelfMode, setShowSelfMode] = useState(false);
+
+  useEffect(() => {
+    if (!generating && !grading) { setBusySeconds(0); return; }
+    const id = window.setInterval(() => setBusySeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [generating, grading]);
+
+  const fetchWithTimeout = async (url: string, body: unknown, timeoutMs = 240000) => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify(body),
+      });
+    } finally {
+      window.clearTimeout(timer);
+      abortRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!timerRunning || secondsLeft <= 0) return;
@@ -310,17 +335,13 @@ export const AiExamCenter: React.FC<{
         ? serializeUnitFullContent(selectedUnit)
         : buildFullSyllabusMap(units);
 
-      const res = await fetch('/api/exam', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          totalMarks: Number(preset),
-          scopeLabel: selectedUnit
-            ? `Unit ${selectedUnit.number}: ${selectedUnit.title}`
-            : 'All 8 Units (Full CHEM7012 Syllabus)',
-          syllabusContext,
-          difficulty: 'University of Burdwan B.Sc. NEP Sem VII Written Exam (2M, 3M, 4M, 5M, 8M, 10M)',
-        }),
+      const res = await fetchWithTimeout('/api/exam', {
+        totalMarks: Number(preset),
+        scopeLabel: selectedUnit
+          ? `Unit ${selectedUnit.number}: ${selectedUnit.title}`
+          : 'All 8 Units (Full CHEM7012 Syllabus)',
+        syllabusContext,
+        difficulty: 'University of Burdwan B.Sc. NEP Sem VII Written Exam (2M, 3M, 4M, 5M, 8M, 10M)',
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.paper || !Array.isArray(data.paper.questions)) {
@@ -337,9 +358,11 @@ export const AiExamCenter: React.FC<{
           source: 'ai',
         });
       }
-    } catch {
+    } catch (err) {
       setGenError(
-        'Could not reach `/api/exam` (runs on Cloudflare Pages with HMS_API_KEY secret). Use "Start Burdwan PYQ Paper" anytime offline!'
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'Paper generation was cancelled or took too long. Try a 25M paper, or start the instant offline PYQ paper below.'
+          : 'Could not reach the AI examiner. Use "Start Real Burdwan PYQ Paper" anytime offline!'
       );
     } finally {
       setGenerating(false);
@@ -401,16 +424,12 @@ export const AiExamCenter: React.FC<{
     setGradeError('');
     setTimerRunning(false);
     try {
-      const res = await fetch('/api/grade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          questions: paper.questions,
-          typedAnswers,
-          globalSheets,
-          perQuestionSheets,
-          pdfExtractedText: pdfText,
-        }),
+      const res = await fetchWithTimeout('/api/grade', {
+        questions: paper.questions,
+        typedAnswers,
+        globalSheets,
+        perQuestionSheets,
+        pdfExtractedText: pdfText,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.report) {
@@ -421,9 +440,11 @@ export const AiExamCenter: React.FC<{
       } else {
         setReport(data.report);
       }
-    } catch {
+    } catch (err) {
       setGradeError(
-        'Could not reach `/api/grade` (requires Cloudflare Pages deployment + HMS_API_KEY secret). You can still reveal all model answers & self-grade below!'
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'Grading was cancelled or took too long. Your answers are safe — retry, or self-grade below.'
+          : 'Could not reach the AI examiner. You can still reveal all model answers and self-grade below!'
       );
     } finally {
       setGrading(false);
@@ -504,9 +525,14 @@ export const AiExamCenter: React.FC<{
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <button className="pill-btn active" style={{ padding: '11px 20px', fontSize: '0.92rem' }} onClick={handleGenerateAiExam} disabled={generating}>
               {generating ? <Loader2 size={16} className="spin" /> : <Sparkles size={16} />}
-              {generating ? 'AI Examiner Drafting Fresh Paper…' : 'Generate Fresh Paper with AI (100milionseek)'}
+              {generating ? `AI examiner drafting paper… ${busySeconds}s` : 'Generate Fresh Paper with AI'}
             </button>
-            <button className="icon-btn" style={{ padding: '11px 18px', borderRadius: 999 }} onClick={handleStartOfflinePyq}>
+            {generating && (
+              <button className="icon-btn" style={{ padding: '11px 18px' }} onClick={() => abortRef.current?.abort()}>
+                Cancel
+              </button>
+            )}
+            <button className="icon-btn" style={{ padding: '11px 18px' }} onClick={handleStartOfflinePyq}>
               <Play size={16} color="var(--emerald)" /> Start Real Burdwan PYQ Paper (Works Offline!)
             </button>
           </div>
@@ -752,11 +778,16 @@ export const AiExamCenter: React.FC<{
                 disabled={grading}
               >
                 {grading ? <Loader2 size={16} className="spin" /> : <CheckCircle2 size={16} />}
-                {grading ? 'AI Examiner Grading All Pages…' : 'Submit & Grade All Answers with AI'}
+                {grading ? `AI examiner grading… ${busySeconds}s` : 'Submit & Grade All Answers with AI'}
               </button>
+              {grading && (
+                <button className="icon-btn" style={{ padding: '11px 16px' }} onClick={() => abortRef.current?.abort()}>
+                  Cancel grading
+                </button>
+              )}
               <button
                 className="icon-btn"
-                style={{ padding: '11px 16px', borderRadius: 999 }}
+                style={{ padding: '11px 16px' }}
                 onClick={() => {
                   setTimerRunning(false);
                   setShowSelfMode(true);

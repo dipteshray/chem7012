@@ -4,10 +4,13 @@ export type MarksBucket = 'all' | 'short' | 'medium' | 'long';
 export type QuestionCategory = 'all' | 'derivation' | 'numerical' | 'diagram' | 'compare' | 'theory';
 
 export function getPrimaryMarks(marksStr: string): number {
+  // Only numbers attached to "M" are marks — years in brackets are not
+  // (e.g. "4M (2022) / 8M (2024)" -> 8, "2–5M" -> 5, "4M (3 + 1)" -> 4).
+  const marked = [...marksStr.matchAll(/(\d+(?:\.\d+)?)\s*M/g)].map((m) => Number(m[1]));
+  if (marked.length) return Math.max(...marked);
   const nums = marksStr.match(/\d+(?:\.\d+)?/g);
   if (!nums || nums.length === 0) return 3;
-  // Use the highest mark value mentioned (e.g. "4M (2022) / 8M (2024)" -> 8, "2–5M" -> 5)
-  return Math.max(...nums.map(Number));
+  return Math.min(10, Math.max(...nums.map(Number)));
 }
 
 export function getMarksBucket(marksStr: string): Exclude<MarksBucket, 'all'> {
