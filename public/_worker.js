@@ -1,0 +1,459 @@
+/**
+ * Cloudflare Pages Advanced-Mode Worker (_worker.js)
+ * Connects securely to https://100milionseek.top/v1/chat/completions
+ * using ONLY the encrypted Cloudflare Secret: HMS_API_KEY
+ *
+ * Setup in Cloudflare Pages Dashboard:
+ *   Settings -> Variables and Secrets -> Add Secret:
+ *   Variable name: HMS_API_KEY
+ *   Value: hms-... (your 100milionseek API key)
+ *   (Optional) HMS_MODEL: deepseek-v4.1-flash-free
+ */
+
+const UPSTREAM_URL = 'https://100milionseek.top/v1/chat/completions';
+const DEFAULT_MODEL = 'deepseek-v4.1-flash-free';
+
+function jsonRes(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+function getApiKey(env) {
+  return (env && (env.HMS_API_KEY || env.API_KEY || env.SEEK_API_KEY)) || '';
+}
+
+function getModel(env) {
+  return (env && env.HMS_MODEL) || DEFAULT_MODEL;
+}
+
+async function callUpstream(env, messages, opts = {}) {
+  const apiKey = getApiKey(env);
+  if (!apiKey) {
+    return {
+      ok: false,
+      status: 503,
+      error:
+        'AI API key is not configured yet. Add HMS_API_KEY in Cloudflare Pages -> Settings -> Variables and Secrets (Encrypted) and redeploy.',
+      code: 'missing_cloudflare_secret',
+    };
+  }
+
+  const payload = {
+    model: getModel(env),
+    messages,
+    temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.35,
+    max_tokens: typeof opts.max_tokens === 'number' ? opts.max_tokens : 4096,
+    stream: false,
+  };
+
+  let res;
+  try {
+    res = await fetch(UPSTREAM_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      status: 502,
+      error: 'Could not reach 100milionseek API upstream. Please retry in a moment.',
+      code: 'network_error',
+    };
+  }
+
+  const quotaRemaining = res.headers.get('x-quota-remaining');
+  const quotaLimit = res.headers.get('x-quota-limit');
+  const rawText = await res.text();
+
+  let data = null;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const upstreamMsg =
+      (data && data.error && data.error.message) ||
+      `Upstream returned HTTP ${res.status}`;
+    const upstreamCode = (data && data.error && data.error.code) || `http_${res.status}`;
+    return {
+      ok: false,
+      status: res.status,
+      error: upstreamMsg,
+      code: upstreamCode,
+      quotaRemaining,
+      quotaLimit,
+    };
+  }
+
+  const content =
+    data &&
+    data.choices &&
+    data.choices[0] &&
+    data.choices[0].message &&
+    typeof data.choices[0].message.content === 'string'
+      ? data.choices[0].message.content
+      : '';
+
+  return {
+    ok: true,
+    status: 200,
+    content,
+    usage: data && data.usage ? data.usage : null,
+    quotaRemaining,
+    quotaLimit,
+  };
+}
+
+async function handleChat(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonRes({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const history = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  const activePageTitle = String(body.activePageTitle || 'CHEM7012 Home').slice(0, 200);
+  const activePageContext = String(body.activePageContext || '').slice(0, 48000);
+  const siteSearchContext = String(body.siteSearchContext || '').slice(0, 24000);
+  const fullSyllabusMap = String(body.fullSyllabusMap || '').slice(0, 12000);
+
+  const systemPrompt = [
+    'You are the CHEM7012 AI Study Tutor for The University of Burdwan B.Sc. (Hons.) Chemistry NEP 2023-24 Semester VII (Paper: Nuclear Analytical General).',
+    'STYLE RULES:',
+    '- Write in clear, friendly, easy Indian-English teacher-notes style suitable for scoring full marks in Burdwan University written exams (2M, 3M, 4M, 5M, 8M, 10M subjective questions — NEVER MCQ).',
+    '- Use LaTeX math ($...$ for inline, $$...$$ for display) for equations and numericals.',
+    '- Stay strictly inside the official CHEM7012 syllabus (Units 1 to 8). If the student asks about an out-of-syllabus M.Sc. topic, briefly note it is outside B.Sc. CHEM7012 before helping.',
+    '- When explaining derivations or numericals, give clean Step 1 / Step 2 / Step 3 structure, exact units, and mention what examiners check for full marks.',
+    '',
+    `CURRENTLY OPEN PAGE: ${activePageTitle}`,
+    activePageContext ? `=== FULL CONTENT OF CURRENTLY OPEN PAGE ===\n${activePageContext}` : '',
+    siteSearchContext ? `=== RELEVANT EXCERPTS FROM OTHER PAGES OF THIS WEBSITE ===\n${siteSearchContext}` : '',
+    fullSyllabusMap ? `=== COMPLETE WEBSITE SYLLABUS INDEX (ALL 8 UNITS & 49 TOPICS) ===\n${fullSyllabusMap}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const safeMessages = [{ role: 'system', content: systemPrompt }];
+  for (const m of history) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    safeMessages.push({
+      role: m.role,
+      content: String(m.content || '').slice(0, 8000),
+    });
+  }
+
+  const result = await callUpstream(env, safeMessages, { temperature: 0.3, max_tokens: 3072 });
+  if (!result.ok) {
+    return jsonRes(
+      { error: result.error, code: result.code, quotaRemaining: result.quotaRemaining },
+      result.status
+    );
+  }
+
+  return jsonRes({
+    reply: result.content,
+    usage: result.usage,
+    quotaRemaining: result.quotaRemaining,
+    quotaLimit: result.quotaLimit,
+  });
+}
+
+async function handleExam(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonRes({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const totalMarks = Math.min(100, Math.max(10, Number(body.totalMarks) || 50));
+  const scopeLabel = String(body.scopeLabel || 'All 8 Units (Full CHEM7012 Syllabus)').slice(0, 200);
+  const syllabusContext = String(body.syllabusContext || '').slice(0, 32000);
+  const difficulty = String(body.difficulty || 'Burdwan University Standard').slice(0, 60);
+
+  const prompt = `Generate a realistic University of Burdwan B.Sc. Chemistry NEP Sem VII (CHEM7012: Nuclear Analytical General) WRITTEN SUBJECTIVE QUESTION PAPER (ZERO MCQs!).
+
+Parameters:
+- Total Marks: ${totalMarks} Marks
+- Scope: ${scopeLabel}
+- Level: ${difficulty}
+- Format: Group A (2M & 3M short conceptual/reasoning questions), Group B (4M & 5M derivations, numericals, curves), Group C (8M or 10M multi-part long questions, if Total Marks >= 40).
+- Strictly stay inside the CHEM7012 syllabus provided below. Use realistic numbers for numericals and include exact expected marking-scheme rubrics!
+
+SYLLABUS & PYQ CONTEXT:
+${syllabusContext}
+
+Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
+{
+  "title": "CHEM7012 Written Exam Paper (...)",
+  "totalMarks": ${totalMarks},
+  "durationMinutes": 120,
+  "questions": [
+    {
+      "id": "ai-q1",
+      "group": "Group A · Short Questions (2–3 Marks)",
+      "unitNumber": 1,
+      "marks": 3,
+      "type": "derivation",
+      "question": "Full written question text with LaTeX $...$ if needed",
+      "rubric": ["[1M] Key definition/starting equation", "[2M] Complete proof/final result"],
+      "modelAnswer": "Complete ideal exam answer with steps and LaTeX"
+    }
+  ]
+}
+Ensure the sum of "marks" across all questions equals EXACTLY ${totalMarks}.`;
+
+  const result = await callUpstream(
+    env,
+    [
+      {
+        role: 'system',
+        content:
+          'You are an expert University of Burdwan Chemistry Examiner. Output strictly valid JSON with no markdown code fences.',
+      },
+      { role: 'user', content: prompt },
+    ],
+    { temperature: 0.45, max_tokens: 5500 }
+  );
+
+  if (!result.ok) {
+    return jsonRes({ error: result.error, code: result.code }, result.status);
+  }
+
+  let parsed = null;
+  try {
+    const cleaned = result.content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '');
+    parsed = JSON.parse(cleaned);
+  } catch {
+    return jsonRes(
+      { error: 'AI returned non-JSON exam format. Please click Generate again.', raw: result.content.slice(0, 600) },
+      502
+    );
+  }
+
+  return jsonRes({
+    paper: parsed,
+    quotaRemaining: result.quotaRemaining,
+    quotaLimit: result.quotaLimit,
+  });
+}
+
+async function handleGrade(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonRes({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const questions = Array.isArray(body.questions) ? body.questions.slice(0, 20) : [];
+  const typedAnswers = body.typedAnswers && typeof body.typedAnswers === 'object' ? body.typedAnswers : {};
+  const globalSheets = Array.isArray(body.globalSheets) ? body.globalSheets.slice(0, 14) : [];
+  const perQuestionSheets =
+    body.perQuestionSheets && typeof body.perQuestionSheets === 'object' ? body.perQuestionSheets : {};
+  const pdfExtractedText = String(body.pdfExtractedText || '').slice(0, 24000);
+
+  if (questions.length === 0) {
+    return jsonRes({ error: 'No exam questions provided to grade.' }, 400);
+  }
+
+  const totalMarks = questions.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
+
+  const paperText = questions
+    .map((q, idx) => {
+      const ans = String(typedAnswers[q.id] || '').trim();
+      const qImgs = Array.isArray(perQuestionSheets[q.id]) ? perQuestionSheets[q.id].length : 0;
+      return [
+        `Q${idx + 1} [ID: ${q.id} | Marks: ${q.marks}M | Group: ${q.group || 'Written'}]`,
+        `Question: ${q.question}`,
+        `Expected Rubric: ${Array.isArray(q.rubric) ? q.rubric.join(' ; ') : ''}`,
+        `Reference Model Answer: ${String(q.modelAnswer || '').slice(0, 1800)}`,
+        `Student Typed Answer: ${ans || '(No typed text — check attached handwritten answer sheet images/PDF if uploaded)'}`,
+        qImgs > 0 ? `Student Uploaded ${qImgs} dedicated photo(s) for Q${idx + 1}.` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    })
+    .join('\n\n---\n\n');
+
+  const gradingInstruction = `You are a strict yet encouraging University of Burdwan B.Sc. Chemistry (CHEM7012) Senior Examiner grading a student's COMPLETE WRITTEN ANSWER SCRIPT (${totalMarks} Marks total).
+
+Carefully read ALL typed answers AND ALL attached handwritten answer-sheet images/PDF pages (look for Q1, Q2, Q3... labels across all pages).
+Grade every single question according to University of Burdwan partial-credit standards (award step marks for correct formula, units, equations, neat diagrams, and reasoning; deduct cleanly for missing formulas, wrong units, skipped derivation steps, or unlabelled axes).
+
+${pdfExtractedText ? `=== EXTRACTED TEXT FROM UPLOADED PDF ===\n${pdfExtractedText}\n\n` : ''}
+=== EXAM PAPER & STUDENT SUBMISSIONS ===
+${paperText}
+
+Return ONLY valid JSON (no markdown fences) matching this exact schema:
+{
+  "totalAwarded": 0,
+  "totalPossible": ${totalMarks},
+  "percentage": 0,
+  "grade": "A / B+ / etc.",
+  "overallVerdict": "2-3 sentence encouraging examiner summary with top strength and #1 marks-boosting fix",
+  "perQuestion": [
+    {
+      "id": "exact question id",
+      "awarded": 0,
+      "maxMarks": 5,
+      "status": "full | partial | missed",
+      "strengths": ["What earned marks"],
+      "missingPoints": ["Exact missing formula, step, unit, or diagram label that cost marks"],
+      "examinerFeedback": "Clear, concise Indian-English teacher feedback on how to turn this into full marks"
+    }
+  ],
+  "weakTopicsToRevise": ["Topic 1", "Topic 2"]
+}`;
+
+  // Build multimodal content array if images were uploaded
+  const imageItems = [];
+  for (let i = 0; i < globalSheets.length; i++) {
+    const s = globalSheets[i];
+    if (s && typeof s.dataUrl === 'string' && s.dataUrl.startsWith('data:image/')) {
+      imageItems.push({
+        label: `Full Answer Script Sheet ${i + 1} (${s.name || 'page'})`,
+        dataUrl: s.dataUrl,
+      });
+    }
+  }
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    const imgs = Array.isArray(perQuestionSheets[q.id]) ? perQuestionSheets[q.id] : [];
+    for (let j = 0; j < imgs.length; j++) {
+      const s = imgs[j];
+      if (s && typeof s.dataUrl === 'string' && s.dataUrl.startsWith('data:image/')) {
+        imageItems.push({
+          label: `Answer Sheet Image for Q${i + 1} (${q.id}) — Photo ${j + 1}`,
+          dataUrl: s.dataUrl,
+        });
+      }
+    }
+  }
+
+  let userMessage;
+  if (imageItems.length > 0) {
+    const parts = [{ type: 'text', text: gradingInstruction }];
+    for (const img of imageItems.slice(0, 16)) {
+      parts.push({ type: 'text', text: `[Attached Image: ${img.label}]` });
+      parts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+    }
+    userMessage = { role: 'user', content: parts };
+  } else {
+    userMessage = { role: 'user', content: gradingInstruction };
+  }
+
+  let result = await callUpstream(
+    env,
+    [
+      {
+        role: 'system',
+        content:
+          'You are an experienced University of Burdwan Chemistry Examiner grading written B.Sc. exam papers. Always return strictly valid JSON with no markdown wrappers.',
+      },
+      userMessage,
+    ],
+    { temperature: 0.2, max_tokens: 5500 }
+  );
+
+  // Graceful fallback if upstream endpoint rejects multimodal image_url payload
+  if (!result.ok && imageItems.length > 0 && (result.status === 400 || result.status === 413 || result.status === 422)) {
+    return jsonRes(
+      {
+        error:
+          result.status === 413
+            ? 'Total uploaded image size exceeded the 4 MB API limit. Try uploading fewer pages per batch (e.g. 4–6 pages at once).'
+            : `The upstream model (${getModel(env)}) rejected image_url vision input (${result.error}). You can paste/type your answer text or upload a text-selectable PDF and grade immediately!`,
+        code: result.code || 'vision_unsupported',
+        visionRejected: true,
+      },
+      result.status
+    );
+  }
+
+  if (!result.ok) {
+    return jsonRes({ error: result.error, code: result.code }, result.status);
+  }
+
+  let report = null;
+  try {
+    const cleaned = result.content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '');
+    report = JSON.parse(cleaned);
+  } catch {
+    return jsonRes(
+      { error: 'AI returned malformed grading report. Please retry grading.', raw: result.content.slice(0, 600) },
+      502
+    );
+  }
+
+  return jsonRes({
+    report,
+    quotaRemaining: result.quotaRemaining,
+    quotaLimit: result.quotaLimit,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // CORS preflight for local/dev safety
+    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        },
+      });
+    }
+
+    if (url.pathname === '/api/health' && request.method === 'GET') {
+      return jsonRes({
+        ok: true,
+        configured: Boolean(getApiKey(env)),
+        model: getModel(env),
+        provider: '100milionseek.top',
+      });
+    }
+
+    if (url.pathname === '/api/chat' && request.method === 'POST') {
+      return handleChat(request, env);
+    }
+
+    if (url.pathname === '/api/exam' && request.method === 'POST') {
+      return handleExam(request, env);
+    }
+
+    if (url.pathname === '/api/grade' && request.method === 'POST') {
+      return handleGrade(request, env);
+    }
+
+    // Serve static assets from Cloudflare Pages + SPA fallback to /index.html
+    const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404 && !url.pathname.startsWith('/api/') && !url.pathname.includes('.')) {
+      return env.ASSETS.fetch(new Request(new URL('/index.html', request.url), request));
+    }
+    return assetRes;
+  },
+};
