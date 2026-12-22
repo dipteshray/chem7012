@@ -422,19 +422,19 @@ export const StudyToolkit: React.FC<{
                 {/* Left Plot: Weight Loss vs Time */}
                 <line x1="35" y1="145" x2="235" y2="145" stroke="currentColor" strokeWidth="2" />
                 <line x1="35" y1="20" x2="35" y2="145" stroke="currentColor" strokeWidth="2" />
-                <path d="M 35 145 Q 85 88 225 45" fill="none" stroke="#4f46e5" strokeWidth="3" />
+                <path d="M 35 145 Q 85 88 225 45" fill="none" stroke="#0f5e52" strokeWidth="3" />
                 <text x="135" y="164" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">Time (Days) →</text>
-                <text x="135" y="34" textAnchor="middle" fontSize="10.5" fill="#4f46e5" fontWeight="800">(a) Weight Loss (%): Slow Controlled Dissolution</text>
-                <text x="148" y="88" fontSize="9" fill="#4f46e5" fontWeight="700">Steady t^½ → Linear</text>
+                <text x="135" y="34" textAnchor="middle" fontSize="10.5" fill="#0f5e52" fontWeight="800">(a) Weight Loss (%): Slow Controlled Dissolution</text>
+                <text x="148" y="88" fontSize="9" fill="#0f5e52" fontWeight="700">Steady t^½ → Linear</text>
 
                 {/* Right Plot: pH vs Time */}
                 <line x1="285" y1="145" x2="495" y2="145" stroke="currentColor" strokeWidth="2" />
                 <line x1="285" y1="20" x2="285" y2="145" stroke="currentColor" strokeWidth="2" />
                 <line x1="285" y1="82" x2="495" y2="82" stroke="var(--border-strong)" strokeDasharray="4 4" />
                 <text x="278" y="85" textAnchor="end" fontSize="9" fill="currentColor">7</text>
-                <path d="M 285 82 Q 330 48 395 66 T 490 74" fill="none" stroke="#059669" strokeWidth="3" />
+                <path d="M 285 82 Q 330 48 395 66 T 490 74" fill="none" stroke="#14663f" strokeWidth="3" />
                 <text x="390" y="164" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">Time (Days) →</text>
-                <text x="390" y="34" textAnchor="middle" fontSize="10.5" fill="#059669" fontWeight="800">(b) Solution pH: Initial Rise (K⁺/H⁺) → Buffered</text>
+                <text x="390" y="34" textAnchor="middle" fontSize="10.5" fill="#14663f" fontWeight="800">(b) Solution pH: Initial Rise (K⁺/H⁺) → Buffered</text>
               </svg>
             </div>
             <div className="anim-caption">
@@ -597,7 +597,7 @@ export const StudyToolkit: React.FC<{
                 />
               </label>
               <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent)' }}>
+                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent)' }}>
                   <Timer size={18} style={{ verticalAlign: '-3px' }} /> {String(Math.floor(pomoSecs / 60)).padStart(2, '0')}:{String(pomoSecs % 60).padStart(2, '0')}
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
@@ -686,7 +686,7 @@ export const StudyToolkit: React.FC<{
                   <div key={itemId} className="callout-box callout-note" style={{ margin: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                       <strong style={{ fontSize: '0.86rem' }}>
-                        {bookmarks[itemId] === 'doubt' ? '❓ Doubt Flag' : bookmarks[itemId] === 'revise' ? '🔖 Revise Flag' : '📝 Personal Note'} · <code>{itemId}</code>
+                        {bookmarks[itemId] === 'doubt' ? 'Doubt Flag' : bookmarks[itemId] === 'revise' ? 'Revise Flag' : 'Personal Note'} · <code>{itemId}</code>
                       </strong>
                       {bookmarks[itemId] && (
                         <button className="pill-btn" onClick={() => onToggleBookmark(itemId, bookmarks[itemId])}>

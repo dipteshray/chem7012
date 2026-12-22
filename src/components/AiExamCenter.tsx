@@ -447,7 +447,7 @@ export const AiExamCenter: React.FC<{
 
   return (
     <div className="exam-center">
-      <section className="hero-banner" style={{ borderLeft: '5px solid #e11d48', marginBottom: 22 }}>
+      <section className="hero-banner" style={{ borderLeft: '5px solid #9c2b3f', marginBottom: 22 }}>
         <div className="hero-eyebrow"><Award size={13} /> Burdwan University Written Exam Simulator &amp; AI Examiner</div>
         <h1 style={{ fontSize: 'clamp(1.42rem, 2.6vw, 2rem)' }}>
           CHEM7012 Written Exam Hall (2M / 3M / 4M / 5M / 8M / 10M) — Typed, Photo &amp; PDF AI Grading

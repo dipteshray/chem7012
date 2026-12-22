@@ -7,7 +7,7 @@ export const unit4: UnitData = {
   title: 'Unit 4 · Statistical Methods in Analytical Chemistry',
   hours: 7,
   stars: 5,
-  accent: '#059669',
+  accent: '#14663f',
   subtitle:
     'Complete point-by-point notes covering probability, Binomial distribution derivation (mean & variance), radioactivity as a statistical phenomenon, standard deviation of counting data, Poisson distribution, error propagation & counting optimization.',
   syllabusScope:

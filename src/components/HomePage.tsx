@@ -97,21 +97,21 @@ export const HomePage: React.FC<{
               <defs>
                 <radialGradient id="nucGlow" cx="40%" cy="40%">
                   <stop offset="0%" stopColor="#fde047" />
-                  <stop offset="60%" stopColor="#4f46e5" />
-                  <stop offset="100%" stopColor="#0ea5e9" />
+                  <stop offset="60%" stopColor="#0f5e52" />
+                  <stop offset="100%" stopColor="#175d7a" />
                 </radialGradient>
               </defs>
               <g className="orbit-spin-slow">
                 <ellipse cx="110" cy="110" rx="88" ry="34" fill="none" stroke="rgba(99,102,241,0.45)" strokeWidth="2.2" transform="rotate(28 110 110)" />
-                <circle cx="188" cy="150" r="6" fill="#06b6d4" />
+                <circle cx="188" cy="150" r="6" fill="#175d7a" />
               </g>
               <g className="orbit-spin-rev">
                 <ellipse cx="110" cy="110" rx="88" ry="34" fill="none" stroke="rgba(14,165,233,0.45)" strokeWidth="2.2" transform="rotate(-32 110 110)" />
-                <circle cx="34" cy="156" r="6" fill="#f59e0b" />
+                <circle cx="34" cy="156" r="6" fill="#8a5a00" />
               </g>
               <g className="orbit-spin-fast">
                 <ellipse cx="110" cy="110" rx="88" ry="34" fill="none" stroke="rgba(225,29,72,0.4)" strokeWidth="2.2" transform="rotate(90 110 110)" />
-                <circle cx="110" cy="22" r="5.5" fill="#e11d48" />
+                <circle cx="110" cy="22" r="5.5" fill="#9c2b3f" />
               </g>
               <circle cx="110" cy="110" r="24" fill="url(#nucGlow)" className="anim-pulse" />
               <text x="110" y="114" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800">
@@ -141,19 +141,19 @@ export const HomePage: React.FC<{
         {/* 4 Highlight Stat Tiles */}
         <div className="hero-stats-grid">
           <div className="stat-card">
-            <div className="stat-val" style={{ color: '#4f46e5' }}>8 Units · {totals.hours}h</div>
+            <div className="stat-val" style={{ color: '#0f5e52' }}>8 Units · {totals.hours}h</div>
             <div className="stat-lbl">{totals.topics} Strict NEP Chapters</div>
           </div>
           <div className="stat-card">
-            <div className="stat-val" style={{ color: '#d97706' }}>{totals.pyqs} Solved Qs</div>
+            <div className="stat-val" style={{ color: '#8a5a00' }}>{totals.pyqs} Solved Qs</div>
             <div className="stat-lbl">2M / 3M / 4M / 5M / 8M / 10M</div>
           </div>
           <div className="stat-card">
-            <div className="stat-val" style={{ color: '#059669' }}>12 Animations</div>
+            <div className="stat-val" style={{ color: '#14663f' }}>12 Animations</div>
             <div className="stat-lbl">+ 6 Live Visual Labs</div>
           </div>
           <div className="stat-card">
-            <div className="stat-val" style={{ color: '#e11d48' }}>AI Tutor + Grader</div>
+            <div className="stat-val" style={{ color: '#9c2b3f' }}>AI Tutor + Grader</div>
             <div className="stat-lbl">Typed · Photo · Multi-Page PDF</div>
           </div>
         </div>

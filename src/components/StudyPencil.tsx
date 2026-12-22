@@ -233,8 +233,8 @@ export const StudyPencilBar: React.FC<{
     { id: 'hl-green', label: 'Mint', swatch: '#86efac' },
     { id: 'hl-blue', label: 'Sky', swatch: '#7dd3fc' },
     { id: 'hl-pink', label: 'Rose', swatch: '#f9a8d4' },
-    { id: 'ul-red', label: 'Red Line', icon: <Underline size={15} color="#e11d48" /> },
-    { id: 'ul-blue', label: 'Blue Wave', icon: <Underline size={15} color="#2563eb" /> },
+    { id: 'ul-red', label: 'Red Line', icon: <Underline size={15} color="#9c2b3f" /> },
+    { id: 'ul-blue', label: 'Blue Wave', icon: <Underline size={15} color="#175d7a" /> },
     { id: 'eraser', label: 'Erase', icon: <Eraser size={15} /> },
   ];
 

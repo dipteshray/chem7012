@@ -7,7 +7,7 @@ export const unit6: UnitData = {
   title: 'Unit 6 · Separation Techniques: Chromatography, GC, HPLC & Ionic Liquids',
   hours: 7,
   stars: 4,
-  accent: '#0891b2',
+  accent: '#175d7a',
   subtitle:
     'Complete point-by-point notes covering chromatographic band broadening, Plate & Rate (Van Deemter) theory, column efficiency, resolution numericals, Gas Chromatography, HPLC, and Ionic Liquids as green solvents.',
   syllabusScope:

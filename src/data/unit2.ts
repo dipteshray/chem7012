@@ -7,7 +7,7 @@ export const unit2: UnitData = {
   title: 'Unit 2 · Radioactive Equilibrium & Activation Analysis',
   hours: 7,
   stars: 5,
-  accent: '#0891b2',
+  accent: '#175d7a',
   subtitle:
     'Complete point-by-point notes covering first-order decay kinetics, successive disintegration, Bateman equation, secular/transient/no equilibrium, special chains, radioelement formation & Neutron Activation Analysis.',
   syllabusScope:

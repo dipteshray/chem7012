@@ -440,7 +440,7 @@ export const App: React.FC = () => {
         className={`unit-nav-btn ${page.kind === 'home' ? 'active' : ''}`}
         onClick={() => { setPage({ kind: 'home' }); setDrawerOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
       >
-        <span className="unit-dot" style={{ background: '#4f46e5' }}><Home size={13} /></span>
+        <span className="unit-dot" style={{ background: '#0f5e52' }}><Home size={13} /></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Home Showcase &amp; Index</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)' }}>8 Units · {totals.pct}% Mastered</div>
@@ -451,7 +451,7 @@ export const App: React.FC = () => {
         className={`unit-nav-btn ${page.kind === 'exam' ? 'active' : ''}`}
         onClick={() => { setPage({ kind: 'exam' }); setDrawerOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
       >
-        <span className="unit-dot" style={{ background: '#e11d48' }}><FileCheck2 size={13} /></span>
+        <span className="unit-dot" style={{ background: '#9c2b3f' }}><FileCheck2 size={13} /></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>AI Written Exam &amp; Grader</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)' }}>2M–10M · Photo / PDF AI Score</div>
@@ -462,7 +462,7 @@ export const App: React.FC = () => {
         className={`unit-nav-btn ${page.kind === 'pyq-bank' ? 'active' : ''}`}
         onClick={() => { setPage({ kind: 'pyq-bank' }); setDrawerOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
       >
-        <span className="unit-dot" style={{ background: '#d97706' }}><Flame size={13} /></span>
+        <span className="unit-dot" style={{ background: '#8a5a00' }}><Flame size={13} /></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>All 55 Solved PYQs Bank</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)' }}>Filter by 2–10M &amp; Type</div>
@@ -473,7 +473,7 @@ export const App: React.FC = () => {
         className={`unit-nav-btn ${page.kind === 'toolkit' ? 'active' : ''}`}
         onClick={() => { setPage({ kind: 'toolkit', tab: 'derivations' }); setDrawerOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
       >
-        <span className="unit-dot" style={{ background: '#0891b2' }}><Compass size={13} /></span>
+        <span className="unit-dot" style={{ background: '#175d7a' }}><Compass size={13} /></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Study Toolkit &amp; Cram Sheet</div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)' }}>Derivations · Numericals · Audio</div>
@@ -850,7 +850,7 @@ export const App: React.FC = () => {
                       <div className="topic-header">
                         <div style={{ flex: 1, minWidth: 220 }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.8rem', fontWeight: 800, color: activeUnit.accent }}>
+                            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '0.8rem', fontWeight: 800, color: activeUnit.accent }}>
                               SECTION {topic.number}
                             </span>
                             <StarBadge stars={topic.stars} prefix="Topic" />
@@ -908,7 +908,7 @@ export const App: React.FC = () => {
                           {topic.sections.map((sub, sIdx) => (
                             <section className="note-subsection" id={`${topic.id}-sub-${sIdx}`} data-annotatable={`sub-${topic.id}-${sIdx}`} key={sIdx}>
                               <h3>
-                                <span style={{ color: activeUnit.accent, fontFamily: "'JetBrains Mono', monospace", fontSize: '0.9rem' }}>
+                                <span style={{ color: activeUnit.accent, fontFamily: "'IBM Plex Mono', monospace", fontSize: '0.9rem' }}>
                                   {topic.number}.{sIdx + 1}
                                 </span>
                                 <span>{sub.heading}</span>
@@ -1045,7 +1045,7 @@ export const App: React.FC = () => {
               <div className="sidebar-label">On This Page · Unit {activeUnit.number}</div>
               {viewMode === 'full' && (
                 <a className="toc-link" href="#unit-animation" style={{ fontWeight: 700, color: 'var(--accent)', marginBottom: 6 }}>
-                  ✨ Visual Concept Animation
+                  Visual Concept Animation
                 </a>
               )}
               {activeUnit.topics.map((t) => (
@@ -1071,19 +1071,19 @@ export const App: React.FC = () => {
               <div className="sidebar-label">Quick Study Jump</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 4px' }}>
                 <button className="toc-link" style={{ textAlign: 'left', background: 'none', border: 'none' }} onClick={() => setAiOpen(true)}>
-                  🤖 Ask CHEM7012 AI Tutor
+                  Ask CHEM7012 AI Tutor
                 </button>
                 <button className="toc-link" style={{ textAlign: 'left', background: 'none', border: 'none' }} onClick={() => setPage({ kind: 'exam' })}>
-                  📝 Start Written Mock Exam
+                  Start Written Mock Exam
                 </button>
                 <button className="toc-link" style={{ textAlign: 'left', background: 'none', border: 'none' }} onClick={() => setPage({ kind: 'toolkit', tab: 'derivations' })}>
-                  🧭 13-Proof Derivation Trainer
+                  13-Proof Derivation Trainer
                 </button>
                 <button className="toc-link" style={{ textAlign: 'left', background: 'none', border: 'none' }} onClick={() => setPage({ kind: 'toolkit', tab: 'numericals' })}>
-                  🧮 11 Changed-Number Drills
+                  11 Changed-Number Drills
                 </button>
                 <button className="toc-link" style={{ textAlign: 'left', background: 'none', border: 'none' }} onClick={() => setPage({ kind: 'toolkit', tab: 'cram' })}>
-                  ⚡ Night-Before Cram Sheet
+                  Night-Before Cram Sheet
                 </button>
               </div>
             </>

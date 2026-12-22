@@ -118,7 +118,7 @@ const SemfSimulator: React.FC = () => {
             <YAxis tick={{ fontSize: 11 }} />
             <Tooltip />
             <ReferenceLine y={0} stroke="#888" />
-            <Bar dataKey="val" name="Energy Contribution (MeV)" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="val" name="Energy Contribution (MeV)" fill="#0f5e52" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -208,9 +208,9 @@ const EquilibriumSimulator: React.FC = () => {
             <YAxis tick={{ fontSize: 11 }} />
             <Tooltip />
             <Legend />
-            <Line type="monotone" dataKey="parent" name="Parent A₁(t)" stroke="#4f46e5" strokeWidth={2.2} dot={false} />
-            <Line type="monotone" dataKey="daughter" name="Daughter A₂(t)" stroke="#06b6d4" strokeWidth={2.5} dot={false} />
-            <Line type="monotone" dataKey="total" name="Total A₁+A₂" stroke="#f59e0b" strokeDasharray="5 4" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="parent" name="Parent A₁(t)" stroke="#0f5e52" strokeWidth={2.2} dot={false} />
+            <Line type="monotone" dataKey="daughter" name="Daughter A₂(t)" stroke="#175d7a" strokeWidth={2.5} dot={false} />
+            <Line type="monotone" dataKey="total" name="Total A₁+A₂" stroke="#8a5a00" strokeDasharray="5 4" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -303,8 +303,8 @@ const CountingSimulator: React.FC = () => {
             <YAxis tick={{ fontSize: 11 }} unit="%" />
             <Tooltip />
             <Legend />
-            <Bar dataKey="binomial" name="Binomial (n=50)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="poisson" name="Poisson Limit (n→∞)" fill="#10b981" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="binomial" name="Binomial (n=50)" fill="#0f5e52" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="poisson" name="Poisson Limit (n→∞)" fill="#14663f" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -388,8 +388,8 @@ const TgaSimulator: React.FC = () => {
             <XAxis dataKey="T" type="number" domain={[0, 1000]} unit="°C" tick={{ fontSize: 11 }} />
             <YAxis domain={[30, 105]} unit="%" tick={{ fontSize: 11 }} />
             <Tooltip />
-            <ReferenceLine x={temp} stroke="#e11d48" strokeWidth={2} label={{ value: `${temp}°C`, fill: '#e11d48', fontSize: 11 }} />
-            <Line type="linear" dataKey="pct" name="% Weight Remaining" stroke="#4f46e5" strokeWidth={2.6} dot={{ r: 3 }} />
+            <ReferenceLine x={temp} stroke="#9c2b3f" strokeWidth={2} label={{ value: `${temp}°C`, fill: '#9c2b3f', fontSize: 11 }} />
+            <Line type="linear" dataKey="pct" name="% Weight Remaining" stroke="#0f5e52" strokeWidth={2.6} dot={{ r: 3 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -460,10 +460,10 @@ const ChromatographySimulator: React.FC = () => {
             <YAxis tick={{ fontSize: 11 }} />
             <Tooltip />
             <Legend />
-            <ReferenceLine x={Number(vd.uOpt.toFixed(1))} stroke="#10b981" strokeDasharray="4 4" label={{ value: 'u_opt', fill: '#10b981', fontSize: 11 }} />
-            <Line type="monotone" dataKey="H" name="Total Plate Height H" stroke="#4f46e5" strokeWidth={2.6} dot={false} />
-            <Line type="monotone" dataKey="Bterm" name="B/u (Longitudinal)" stroke="#f59e0b" strokeDasharray="4 3" dot={false} />
-            <Line type="monotone" dataKey="Cterm" name="Cu (Mass Transfer)" stroke="#06b6d4" strokeDasharray="4 3" dot={false} />
+            <ReferenceLine x={Number(vd.uOpt.toFixed(1))} stroke="#14663f" strokeDasharray="4 4" label={{ value: 'u_opt', fill: '#14663f', fontSize: 11 }} />
+            <Line type="monotone" dataKey="H" name="Total Plate Height H" stroke="#0f5e52" strokeWidth={2.6} dot={false} />
+            <Line type="monotone" dataKey="Bterm" name="B/u (Longitudinal)" stroke="#8a5a00" strokeDasharray="4 3" dot={false} />
+            <Line type="monotone" dataKey="Cterm" name="Cu (Mass Transfer)" stroke="#175d7a" strokeDasharray="4 3" dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -543,8 +543,8 @@ const GlassFertilizerSimulator: React.FC = () => {
             <Tooltip />
             <Legend />
             <ReferenceLine yAxisId="left" x={currentPt.day} stroke="#94a3b8" strokeDasharray="3 3" />
-            <Line yAxisId="left" type="monotone" dataKey="wtLoss" name="Cumulative Weight Loss (%)" stroke="#16a34a" strokeWidth={2.5} dot={false} />
-            <Line yAxisId="right" type="monotone" dataKey="ph" name="Leachate pH (Right Axis)" stroke="#4f46e5" strokeWidth={2.5} dot={false} />
+            <Line yAxisId="left" type="monotone" dataKey="wtLoss" name="Cumulative Weight Loss (%)" stroke="#14663f" strokeWidth={2.5} dot={false} />
+            <Line yAxisId="right" type="monotone" dataKey="ph" name="Leachate pH (Right Axis)" stroke="#0f5e52" strokeWidth={2.5} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

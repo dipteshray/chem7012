@@ -18,7 +18,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: 32, maxWidth: 560, margin: '40px auto', fontFamily: 'Inter, sans-serif' }}>
+        <div style={{ padding: 32, maxWidth: 560, margin: '40px auto', fontFamily: 'IBM Plex Sans, sans-serif' }}>
           <h2 style={{ marginBottom: 8 }}>Something went wrong while rendering the page</h2>
           <p style={{ color: '#64748b', marginBottom: 16 }}>{this.state.message}</p>
           <button
@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
               padding: '10px 18px',
               borderRadius: 10,
               border: 'none',
-              background: '#4f46e5',
+              background: '#0f5e52',
               color: '#fff',
               fontWeight: 700,
               cursor: 'pointer',

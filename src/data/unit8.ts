@@ -7,7 +7,7 @@ export const unit8: UnitData = {
   title: 'Unit 8 · Cosmochemistry: Geological Systems, Dating, Meteorites, Comets, Black Holes & Stars',
   hours: 5,
   stars: 4,
-  accent: '#9333ea',
+  accent: '#5b4a8a',
   subtitle:
     'Complete point-by-point notes covering geological systems & Goldschmidt classification, radiometric age of rocks & Earth, cosmic rays & meteorites, comets, black holes, stellar nuclear fusion (p–p chain, CNO cycle, s/r-processes) & solar neutrino hypothesis.',
   syllabusScope:

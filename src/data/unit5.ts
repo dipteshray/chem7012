@@ -7,7 +7,7 @@ export const unit5: UnitData = {
   title: 'Unit 5 · Thermal Methods of Analysis (Thermogram, TGA & DTA)',
   hours: 5,
   stars: 5,
-  accent: '#e11d48',
+  accent: '#9c2b3f',
   subtitle:
     'Complete point-by-point notes covering thermal classification, thermo-microscopy, TGA principles, types, instrumentation, factors, classic thermograms (CaC₂O₄·H₂O, AgNO₃, CaCO₃/MgCO₃, primary standards), DTG, and DTA with all 9 textbook figures.',
   syllabusScope:

@@ -7,7 +7,7 @@ export const unit3: UnitData = {
   title: 'Unit 3 · Interaction of Radiation with Matter',
   hours: 10,
   stars: 5,
-  accent: '#d97706',
+  accent: '#8a5a00',
   subtitle:
     'Complete point-by-point notes covering different radiations, heavy charged particles, Bohr & Bethe stopping power, collisional vs. radiative loss, mean excitation energy (I), range, slowing-down time, Cherenkov radiation & photon attenuation.',
   syllabusScope:

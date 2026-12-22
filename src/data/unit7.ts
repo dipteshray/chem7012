@@ -7,7 +7,7 @@ export const unit7: UnitData = {
   title: 'Unit 7 · Environmental Chemistry: Hazardous/Radioactive Wastes & Fertilizer Industries',
   hours: 4,
   stars: 5,
-  accent: '#16a34a',
+  accent: '#14663f',
   subtitle:
     'Complete point-by-point notes covering hazardous wastes, radioactive waste classification (LLW/ILW/HLW), Glass as Universal Matrix, oxide roles, Borosilicate vs. LIP glasses, latest vitrification technologies, conventional & bio-fertilizers, manures, and Phosphate Glass Fertilizers.',
   syllabusScope:

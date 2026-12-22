@@ -39,11 +39,11 @@ const FissionAnimation: React.FC = () => {
           {/* Incoming thermal neutron */}
           {stage === 0 && (
             <g className="anim-fade-in">
-              <circle cx="80" cy="75" r="8" fill="#06b6d4" />
-              <line x1="94" y1="75" x2="155" y2="75" stroke="#06b6d4" strokeWidth="2.5" strokeDasharray="5 4" />
-              <polygon points="158,75 148,70 148,80" fill="#06b6d4" />
+              <circle cx="80" cy="75" r="8" fill="#175d7a" />
+              <line x1="94" y1="75" x2="155" y2="75" stroke="#175d7a" strokeWidth="2.5" strokeDasharray="5 4" />
+              <polygon points="158,75 148,70 148,80" fill="#175d7a" />
               <text x="80" y="103" textAnchor="middle" fontSize="11" fill="currentColor" fontWeight="700">¹n (thermal)</text>
-              <circle cx="230" cy="75" r="40" fill="url(#uGrad)" stroke="#4f46e5" strokeWidth="2.5" />
+              <circle cx="230" cy="75" r="40" fill="url(#uGrad)" stroke="#0f5e52" strokeWidth="2.5" />
               <text x="230" y="80" textAnchor="middle" fontSize="14" fill="#fff" fontWeight="800">²³⁵U</text>
             </g>
           )}
@@ -51,9 +51,9 @@ const FissionAnimation: React.FC = () => {
           {/* Excited compound 236U* */}
           {stage === 1 && (
             <g className="anim-fade-in">
-              <ellipse cx="230" cy="75" rx="52" ry="38" fill="url(#exGrad)" stroke="#d97706" strokeWidth="3" className="anim-pulse" />
+              <ellipse cx="230" cy="75" rx="52" ry="38" fill="url(#exGrad)" stroke="#8a5a00" strokeWidth="3" className="anim-pulse" />
               <text x="230" y="80" textAnchor="middle" fontSize="15" fill="#fff" fontWeight="800">²³⁶U* (Excited)</text>
-              <text x="230" y="132" textAnchor="middle" fontSize="11" fill="#d97706" fontWeight="700">Pairing bonus Bₙ = 6.5 MeV clears fission barrier!</text>
+              <text x="230" y="132" textAnchor="middle" fontSize="11" fill="#8a5a00" fontWeight="700">Pairing bonus Bₙ = 6.5 MeV clears fission barrier!</text>
             </g>
           )}
 
@@ -63,38 +63,38 @@ const FissionAnimation: React.FC = () => {
               <path
                 d="M150,75 C150,42 195,42 215,63 C225,68 235,68 245,63 C265,42 310,42 310,75 C310,108 265,108 245,87 C235,82 225,82 215,87 C195,108 150,108 150,75 Z"
                 fill="url(#exGrad)"
-                stroke="#e11d48"
+                stroke="#9c2b3f"
                 strokeWidth="2.5"
               />
               <text x="180" y="79" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="800">+</text>
               <text x="280" y="79" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="800">+</text>
-              <line x1="168" y1="30" x2="125" y2="30" stroke="#e11d48" strokeWidth="2" />
-              <line x1="292" y1="30" x2="335" y2="30" stroke="#e11d48" strokeWidth="2" />
-              <text x="230" y="133" textAnchor="middle" fontSize="11" fill="#e11d48" fontWeight="700">Coulomb Repulsion (&gt; Surface Tension) pinches neck!</text>
+              <line x1="168" y1="30" x2="125" y2="30" stroke="#9c2b3f" strokeWidth="2" />
+              <line x1="292" y1="30" x2="335" y2="30" stroke="#9c2b3f" strokeWidth="2" />
+              <text x="230" y="133" textAnchor="middle" fontSize="11" fill="#9c2b3f" fontWeight="700">Coulomb Repulsion (&gt; Surface Tension) pinches neck!</text>
             </g>
           )}
 
           {/* Scission into Ba + Kr + 3n */}
           {stage === 3 && (
             <g className="anim-fade-in">
-              <circle cx="130" cy="75" r="30" fill="#4f46e5" />
+              <circle cx="130" cy="75" r="30" fill="#0f5e52" />
               <text x="130" y="79" textAnchor="middle" fontSize="13" fill="#fff" fontWeight="800">¹⁴¹Ba</text>
-              <circle cx="330" cy="75" r="26" fill="#059669" />
+              <circle cx="330" cy="75" r="26" fill="#14663f" />
               <text x="330" y="79" textAnchor="middle" fontSize="13" fill="#fff" fontWeight="800">⁹²Kr</text>
               {/* 3 prompt neutrons */}
-              <circle cx="220" cy="30" r="6" fill="#06b6d4" />
-              <circle cx="235" cy="75" r="6" fill="#06b6d4" />
-              <circle cx="225" cy="118" r="6" fill="#06b6d4" />
-              <text x="260" y="34" fontSize="10" fill="#0891b2" fontWeight="700">n</text>
-              <text x="255" y="79" fontSize="10" fill="#0891b2" fontWeight="700">n</text>
-              <text x="260" y="122" fontSize="10" fill="#0891b2" fontWeight="700">n</text>
-              <text x="230" y="143" textAnchor="middle" fontSize="12" fill="#d97706" fontWeight="800">⚡ ~200 MeV Released + Chain Reaction!</text>
+              <circle cx="220" cy="30" r="6" fill="#175d7a" />
+              <circle cx="235" cy="75" r="6" fill="#175d7a" />
+              <circle cx="225" cy="118" r="6" fill="#175d7a" />
+              <text x="260" y="34" fontSize="10" fill="#175d7a" fontWeight="700">n</text>
+              <text x="255" y="79" fontSize="10" fill="#175d7a" fontWeight="700">n</text>
+              <text x="260" y="122" fontSize="10" fill="#175d7a" fontWeight="700">n</text>
+              <text x="230" y="143" textAnchor="middle" fontSize="12" fill="#8a5a00" fontWeight="800">~200 MeV Released + Chain Reaction!</text>
             </g>
           )}
 
           <defs>
             <radialGradient id="uGrad" cx="35%" cy="35%">
-              <stop offset="0%" stopColor="#818cf8" />
+              <stop offset="0%" stopColor="#7fc8b5" />
               <stop offset="100%" stopColor="#3730a3" />
             </radialGradient>
             <radialGradient id="exGrad" cx="40%" cy="35%">
@@ -153,13 +153,13 @@ const DecayChainAnimation: React.FC = () => {
 
       <div className="anim-bars">
         <div className="anim-bar-row">
-          <span style={{ width: 98, fontWeight: 700, fontSize: '0.82rem', color: '#4f46e5' }}>Parent A₁(t)</span>
-          <div className="anim-bar-track"><div className="anim-bar-fill" style={{ width: `${p1}%`, background: '#4f46e5' }} /></div>
+          <span style={{ width: 98, fontWeight: 700, fontSize: '0.82rem', color: '#0f5e52' }}>Parent A₁(t)</span>
+          <div className="anim-bar-track"><div className="anim-bar-fill" style={{ width: `${p1}%`, background: '#0f5e52' }} /></div>
           <span className="anim-bar-num">{p1}%</span>
         </div>
         <div className="anim-bar-row">
-          <span style={{ width: 98, fontWeight: 700, fontSize: '0.82rem', color: '#0891b2' }}>Daughter A₂(t)</span>
-          <div className="anim-bar-track"><div className="anim-bar-fill" style={{ width: `${p2}%`, background: '#06b6d4' }} /></div>
+          <span style={{ width: 98, fontWeight: 700, fontSize: '0.82rem', color: '#175d7a' }}>Daughter A₂(t)</span>
+          <div className="anim-bar-track"><div className="anim-bar-fill" style={{ width: `${p2}%`, background: '#175d7a' }} /></div>
           <span className="anim-bar-num">{p2}%</span>
         </div>
       </div>
@@ -204,7 +204,7 @@ const RadiationPenetrationAnim: React.FC = () => {
       <div className="anim-stage">
         <svg viewBox="0 0 460 165" className="anim-svg" role="img" aria-label="Radiation penetration animation">
           {/* Shields */}
-          <rect x="132" y="14" width="10" height="130" fill="#fde68a" stroke="#d97706" rx="2" />
+          <rect x="132" y="14" width="10" height="130" fill="#fde68a" stroke="#8a5a00" rx="2" />
           <text x="137" y="158" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">Paper</text>
 
           <rect x="235" y="14" width="16" height="130" fill="#cbd5e1" stroke="#475569" rx="2" />
@@ -217,24 +217,24 @@ const RadiationPenetrationAnim: React.FC = () => {
           <text x="434" y="158" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">H₂O</text>
 
           {/* Alpha */}
-          <text x="18" y="36" fontSize="12" fill="#e11d48" fontWeight="800">α²⁺</text>
-          <line x1="42" y1="32" x2={xAlpha} y2="32" stroke="#e11d48" strokeWidth="3" />
-          <circle cx={xAlpha} cy="32" r="5" fill="#e11d48" />
+          <text x="18" y="36" fontSize="12" fill="#9c2b3f" fontWeight="800">α²⁺</text>
+          <line x1="42" y1="32" x2={xAlpha} y2="32" stroke="#9c2b3f" strokeWidth="3" />
+          <circle cx={xAlpha} cy="32" r="5" fill="#9c2b3f" />
 
           {/* Beta */}
-          <text x="18" y="69" fontSize="12" fill="#2563eb" fontWeight="800">β⁻</text>
-          <line x1="42" y1="65" x2={xBeta} y2="65" stroke="#2563eb" strokeWidth="2.2" strokeDasharray="4 2" />
-          <circle cx={xBeta} cy="65" r="4" fill="#2563eb" />
+          <text x="18" y="69" fontSize="12" fill="#175d7a" fontWeight="800">β⁻</text>
+          <line x1="42" y1="65" x2={xBeta} y2="65" stroke="#175d7a" strokeWidth="2.2" strokeDasharray="4 2" />
+          <circle cx={xBeta} cy="65" r="4" fill="#175d7a" />
 
           {/* Gamma */}
-          <text x="18" y="102" fontSize="12" fill="#d97706" fontWeight="800">γ</text>
-          <line x1="42" y1="98" x2={xGamma} y2="98" stroke="#d97706" strokeWidth="2" strokeDasharray="6 3" />
-          <circle cx={xGamma} cy="98" r="4" fill="#d97706" />
+          <text x="18" y="102" fontSize="12" fill="#8a5a00" fontWeight="800">γ</text>
+          <line x1="42" y1="98" x2={xGamma} y2="98" stroke="#8a5a00" strokeWidth="2" strokeDasharray="6 3" />
+          <circle cx={xGamma} cy="98" r="4" fill="#8a5a00" />
 
           {/* Neutron */}
-          <text x="18" y="135" fontSize="12" fill="#059669" fontWeight="800">¹n</text>
-          <line x1="42" y1="131" x2={xNeutron} y2="131" stroke="#059669" strokeWidth="2.2" />
-          <circle cx={xNeutron} cy="131" r="4.5" fill="#059669" />
+          <text x="18" y="135" fontSize="12" fill="#14663f" fontWeight="800">¹n</text>
+          <line x1="42" y1="131" x2={xNeutron} y2="131" stroke="#14663f" strokeWidth="2.2" />
+          <circle cx={xNeutron} cy="131" r="4.5" fill="#14663f" />
         </svg>
       </div>
       <div className="anim-caption">
@@ -289,7 +289,7 @@ const PoissonClickerAnim: React.FC = () => {
       <div className="poisson-bars">
         {bins.map((count, r) => (
           <div key={r} className="poisson-col">
-            <div className="poisson-bar" style={{ height: `${Math.max(4, (count / maxBin) * 86)}px`, background: r === 5 ? '#059669' : '#4f46e5' }} />
+            <div className="poisson-bar" style={{ height: `${Math.max(4, (count / maxBin) * 86)}px`, background: r === 5 ? '#14663f' : '#0f5e52' }} />
             <span className="poisson-lbl">{r}</span>
           </div>
         ))}
@@ -334,13 +334,13 @@ const TgaFurnaceAnim: React.FC = () => {
         </button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, margin: '10px 0' }}>
-        <div className="sim-metric"><div className="sim-metric-val" style={{ color: temp > 650 ? '#e11d48' : '#d97706' }}>{temp}°C</div><div className="sim-metric-lbl">Furnace Temperature</div></div>
+        <div className="sim-metric"><div className="sim-metric-val" style={{ color: temp > 650 ? '#9c2b3f' : '#8a5a00' }}>{temp}°C</div><div className="sim-metric-lbl">Furnace Temperature</div></div>
         <div className="sim-metric"><div className="sim-metric-val">{massPct.toFixed(1)}%</div><div className="sim-metric-lbl">Mass Remaining</div></div>
         <div className="sim-metric"><div className="sim-metric-val" style={{ fontSize: '0.88rem' }}>{phase}</div><div className="sim-metric-lbl">Solid in Crucible</div></div>
         <div className="sim-metric"><div className="sim-metric-val" style={{ fontSize: '0.84rem', color: 'var(--emerald)' }}>{gas}</div><div className="sim-metric-lbl">Gas Evolution</div></div>
       </div>
       <div className="anim-bar-track" style={{ height: 14 }}>
-        <div className="anim-bar-fill" style={{ width: `${massPct}%`, background: 'linear-gradient(90deg, #4f46e5, #e11d48)' }} />
+        <div className="anim-bar-fill" style={{ width: `${massPct}%`, background: '#0f5e52' }} />
       </div>
       <div className="anim-caption">Watch the crucible mass drop step-by-step across the exact 3 Burdwan PYQ stages (12.3% → 19.2% → 30.1%) down to 38.4% CaO!</div>
     </div>
@@ -413,18 +413,18 @@ const GlassNetworkAnim: React.FC = () => {
           <polyline points="55,60 125,95 190,65 270,96 335,62 400,94" fill="none" stroke="#64748b" strokeWidth="3" />
           {[55, 190, 335].map((x) => (
             <g key={x}>
-              <circle cx={x} cy="62" r="14" fill="#4f46e5" />
+              <circle cx={x} cy="62" r="14" fill="#0f5e52" />
               <text x={x} y="66" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">{view === 'hlw' ? 'Si/B' : 'P₂O₅'}</text>
             </g>
           ))}
           {/* Guest ions inside random cages */}
-          <circle cx="122" cy="62" r="13" fill={view === 'hlw' ? '#e11d48' : '#16a34a'} className="anim-pulse" />
+          <circle cx="122" cy="62" r="13" fill={view === 'hlw' ? '#9c2b3f' : '#14663f'} className="anim-pulse" />
           <text x="122" y="66" textAnchor="middle" fontSize="9.5" fill="#fff" fontWeight="800">{view === 'hlw' ? '¹³⁷Cs' : 'K⁺'}</text>
 
-          <circle cx="265" cy="62" r="13" fill={view === 'hlw' ? '#d97706' : '#0891b2'} className="anim-pulse" />
+          <circle cx="265" cy="62" r="13" fill={view === 'hlw' ? '#8a5a00' : '#175d7a'} className="anim-pulse" />
           <text x="265" y="66" textAnchor="middle" fontSize="9.5" fill="#fff" fontWeight="800">{view === 'hlw' ? '⁹⁰Sr' : 'Zn²⁺'}</text>
 
-          <circle cx="395" cy="64" r="13" fill={view === 'hlw' ? '#7c3aed' : '#d97706'} className="anim-pulse" />
+          <circle cx="395" cy="64" r="13" fill={view === 'hlw' ? '#5b4a8a' : '#8a5a00'} className="anim-pulse" />
           <text x="395" y="68" textAnchor="middle" fontSize="9.5" fill="#fff" fontWeight="800">{view === 'hlw' ? 'Pu⁴⁺' : 'Fe²⁺'}</text>
         </svg>
       </div>
@@ -450,7 +450,7 @@ const NeutrinoOscillationAnim: React.FC = () => {
 
   const x = 75 + step * 5.4;
   const flavour = step < 18 ? 'νₑ' : step < 40 ? 'ν_μ' : 'ν_τ';
-  const color = step < 18 ? '#06b6d4' : step < 40 ? '#9333ea' : '#f59e0b';
+  const color = step < 18 ? '#175d7a' : step < 40 ? '#5b4a8a' : '#8a5a00';
 
   return (
     <div className="anim-card">
@@ -465,7 +465,7 @@ const NeutrinoOscillationAnim: React.FC = () => {
       </div>
       <div className="anim-stage">
         <svg viewBox="0 0 460 110" className="anim-svg" role="img" aria-label="Solar neutrino oscillation animation">
-          <circle cx="46" cy="55" r="32" fill="#f59e0b" />
+          <circle cx="46" cy="55" r="32" fill="#8a5a00" />
           <text x="46" y="59" textAnchor="middle" fontSize="11" fill="#fff" fontWeight="800">SUN</text>
 
           <line x1="80" y1="55" x2="395" y2="55" stroke="var(--border-strong)" strokeDasharray="4 4" strokeWidth="2" />
@@ -473,7 +473,7 @@ const NeutrinoOscillationAnim: React.FC = () => {
           <circle cx={x} cy="55" r="14" fill={color} />
           <text x={x} y="59" textAnchor="middle" fontSize="11" fill="#fff" fontWeight="800">{flavour}</text>
 
-          <circle cx="416" cy="55" r="22" fill="#2563eb" />
+          <circle cx="416" cy="55" r="22" fill="#175d7a" />
           <text x="416" y="59" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="800">EARTH</text>
           <text x="416" y="92" textAnchor="middle" fontSize="9.5" fill="currentColor" fontWeight="700">SNO D₂O sees all 3!</text>
         </svg>
@@ -506,26 +506,26 @@ const MassParabolaAnim: React.FC = () => {
           <text x="232" y="152" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">Atomic Number (Z) →</text>
           {parity === 'odd' ? (
             <>
-              <path d="M 80 28 Q 230 220 380 28" fill="none" stroke="#4f46e5" strokeWidth="3" />
-              <circle cx="145" cy="83" r="6" fill="#06b6d4" />
-              <circle cx="195" cy="117" r="6" fill="#06b6d4" />
-              <circle cx="230" cy="124" r="8" fill="#059669" className="anim-pulse" />
-              <circle cx="275" cy="112" r="6" fill="#e11d48" />
-              <circle cx="325" cy="74" r="6" fill="#e11d48" />
-              <text x="230" y="106" textAnchor="middle" fontSize="10" fill="#059669" fontWeight="800">Single Stable Z₀</text>
-              <text x="125" y="72" fontSize="10" fill="#0891b2" fontWeight="700">β⁻ ↘</text>
-              <text x="320" y="62" fontSize="10" fill="#e11d48" fontWeight="700">↙ β⁺/EC</text>
+              <path d="M 80 28 Q 230 220 380 28" fill="none" stroke="#0f5e52" strokeWidth="3" />
+              <circle cx="145" cy="83" r="6" fill="#175d7a" />
+              <circle cx="195" cy="117" r="6" fill="#175d7a" />
+              <circle cx="230" cy="124" r="8" fill="#14663f" className="anim-pulse" />
+              <circle cx="275" cy="112" r="6" fill="#9c2b3f" />
+              <circle cx="325" cy="74" r="6" fill="#9c2b3f" />
+              <text x="230" y="106" textAnchor="middle" fontSize="10" fill="#14663f" fontWeight="800">Single Stable Z₀</text>
+              <text x="125" y="72" fontSize="10" fill="#175d7a" fontWeight="700">β⁻ ↘</text>
+              <text x="320" y="62" fontSize="10" fill="#9c2b3f" fontWeight="700">↙ β⁺/EC</text>
             </>
           ) : (
             <>
-              <path d="M 80 18 Q 230 185 380 18" fill="none" stroke="#e11d48" strokeWidth="2.5" strokeDasharray="5 4" />
-              <path d="M 80 48 Q 230 225 380 48" fill="none" stroke="#059669" strokeWidth="3" />
-              <text x="355" y="24" fontSize="9.5" fill="#e11d48" fontWeight="800">Odd–Odd (+δ)</text>
-              <text x="350" y="66" fontSize="9.5" fill="#059669" fontWeight="800">Even–Even (−δ)</text>
-              <circle cx="185" cy="118" r="7" fill="#059669" />
-              <circle cx="230" cy="96" r="7" fill="#e11d48" className="anim-pulse" />
-              <circle cx="275" cy="118" r="7" fill="#059669" />
-              <text x="230" y="82" textAnchor="middle" fontSize="10" fill="#e11d48" fontWeight="800">Odd–Odd decays BOTH ways (β⁻ &amp; β⁺)!</text>
+              <path d="M 80 18 Q 230 185 380 18" fill="none" stroke="#9c2b3f" strokeWidth="2.5" strokeDasharray="5 4" />
+              <path d="M 80 48 Q 230 225 380 48" fill="none" stroke="#14663f" strokeWidth="3" />
+              <text x="355" y="24" fontSize="9.5" fill="#9c2b3f" fontWeight="800">Odd–Odd (+δ)</text>
+              <text x="350" y="66" fontSize="9.5" fill="#14663f" fontWeight="800">Even–Even (−δ)</text>
+              <circle cx="185" cy="118" r="7" fill="#14663f" />
+              <circle cx="230" cy="96" r="7" fill="#9c2b3f" className="anim-pulse" />
+              <circle cx="275" cy="118" r="7" fill="#14663f" />
+              <text x="230" y="82" textAnchor="middle" fontSize="10" fill="#9c2b3f" fontWeight="800">Odd–Odd decays BOTH ways (β⁻ &amp; β⁺)!</text>
             </>
           )}
         </svg>
@@ -561,7 +561,7 @@ const QuadrupoleShapeAnim: React.FC = () => {
         <svg viewBox="0 0 460 140" className="anim-svg" role="img" aria-label="Nuclear quadrupole shape">
           <line x1="230" y1="8" x2="230" y2="132" stroke="var(--accent)" strokeDasharray="4 3" strokeWidth="2" />
           <text x="242" y="20" fontSize="10" fill="var(--accent)" fontWeight="800">Spin Axis (z)</text>
-          <ellipse cx="230" cy="72" rx={rx} ry={ry} fill="rgba(79, 70, 229, 0.85)" stroke="#38bdf8" strokeWidth="3" style={{ transition: 'all 0.35s ease' }} />
+          <ellipse cx="230" cy="72" rx={rx} ry={ry} fill="rgba(79, 70, 229, 0.85)" stroke="#7fb3c8" strokeWidth="3" style={{ transition: 'all 0.35s ease' }} />
           <text x="230" y="76" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800">
             {shape === 'prolate' ? 'a > b · Q > 0' : shape === 'sphere' ? 'a = b · Q = 0' : 'a < b · Q < 0'}
           </text>
@@ -612,9 +612,9 @@ const BraggPeakAnim: React.FC = () => {
         <svg viewBox="0 0 460 145" className="anim-svg" role="img" aria-label="Bragg curve animation">
           <line x1="40" y1="125" x2="430" y2="125" stroke="var(--border-strong)" strokeWidth="2" />
           <line x1="40" y1="18" x2="40" y2="125" stroke="var(--border-strong)" strokeWidth="2" />
-          <path d="M 45 105 L 285 82 Q 325 14 352 122 L 420 122" fill="none" stroke="#e11d48" strokeWidth="3" />
-          <circle cx={x} cy={y} r="7" fill="#4f46e5" />
-          <text x="322" y="20" textAnchor="middle" fontSize="10.5" fill="#e11d48" fontWeight="800">Bragg Peak (−dE/dx ∝ 1/v²)</text>
+          <path d="M 45 105 L 285 82 Q 325 14 352 122 L 420 122" fill="none" stroke="#9c2b3f" strokeWidth="3" />
+          <circle cx={x} cy={y} r="7" fill="#0f5e52" />
+          <text x="322" y="20" textAnchor="middle" fontSize="10.5" fill="#9c2b3f" fontWeight="800">Bragg Peak (−dE/dx ∝ 1/v²)</text>
           <text x="235" y="140" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="700">Penetration Depth (x) → Mean Range R</text>
         </svg>
       </div>
@@ -646,13 +646,13 @@ const DtaDifferentialAnim: React.FC = () => {
           <text x="58" y="60" fontSize="9.5" fill="var(--text-soft)" fontWeight="700">Baseline ΔT = 0</text>
           {phase === 'endo' ? (
             <>
-              <path d="M 40 68 L 160 68 Q 225 145 290 68 L 420 68" fill="none" stroke="#2563eb" strokeWidth="3.5" className="anim-fade-in" />
-              <text x="225" y="126" textAnchor="middle" fontSize="11" fill="#2563eb" fontWeight="800">T_s &lt; T_r (Heat Absorbed: Melting, Dehydration)</text>
+              <path d="M 40 68 L 160 68 Q 225 145 290 68 L 420 68" fill="none" stroke="#175d7a" strokeWidth="3.5" className="anim-fade-in" />
+              <text x="225" y="126" textAnchor="middle" fontSize="11" fill="#175d7a" fontWeight="800">T_s &lt; T_r (Heat Absorbed: Melting, Dehydration)</text>
             </>
           ) : (
             <>
-              <path d="M 40 68 L 160 68 Q 225 -10 290 68 L 420 68" fill="none" stroke="#e11d48" strokeWidth="3.5" className="anim-fade-in" />
-              <text x="225" y="24" textAnchor="middle" fontSize="11" fill="#e11d48" fontWeight="800">T_s &gt; T_r (Heat Released: Crystallization, Oxidation)</text>
+              <path d="M 40 68 L 160 68 Q 225 -10 290 68 L 420 68" fill="none" stroke="#9c2b3f" strokeWidth="3.5" className="anim-fade-in" />
+              <text x="225" y="24" textAnchor="middle" fontSize="11" fill="#9c2b3f" fontWeight="800">T_s &gt; T_r (Heat Released: Crystallization, Oxidation)</text>
             </>
           )}
         </svg>
@@ -674,7 +674,7 @@ export const UnitConceptAnimation: React.FC<{ unitNumber: number }> = ({ unitNum
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
           {['²³⁵U Fission Animation', 'Mass Parabolas (Odd/Even-A)', 'Quadrupole Shape (Q)'].map((lbl, idx) => (
             <button key={lbl} className={`pill-btn ${subTab === idx ? 'active' : ''}`} onClick={() => setSubTab(idx)}>
-              ✨ {lbl}
+              {lbl}
             </button>
           ))}
         </div>
@@ -689,7 +689,7 @@ export const UnitConceptAnimation: React.FC<{ unitNumber: number }> = ({ unitNum
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
           {['α/β/γ/n Shielding Penetration', 'Bragg Peak Curve'].map((lbl, idx) => (
             <button key={lbl} className={`pill-btn ${subTab === idx ? 'active' : ''}`} onClick={() => setSubTab(idx)}>
-              ✨ {lbl}
+              {lbl}
             </button>
           ))}
         </div>
@@ -704,7 +704,7 @@ export const UnitConceptAnimation: React.FC<{ unitNumber: number }> = ({ unitNum
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
           {['Live TGA Furnace (CaC₂O₄·H₂O)', 'DTA Endo/Exo Peaks (ΔT)'].map((lbl, idx) => (
             <button key={lbl} className={`pill-btn ${subTab === idx ? 'active' : ''}`} onClick={() => setSubTab(idx)}>
-              ✨ {lbl}
+              {lbl}
             </button>
           ))}
         </div>

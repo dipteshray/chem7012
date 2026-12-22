@@ -7,7 +7,7 @@ export const unit1: UnitData = {
   title: 'Unit 1 · Nuclear Properties and Structure I',
   hours: 15,
   stars: 5,
-  accent: '#4f46e5',
+  accent: '#0f5e52',
   subtitle:
     'Complete point-by-point study notes covering nuclear stability, Liquid Drop Model, SEMF, mass parabolas, nuclear reactions, Q-value, cross-section, compound nucleus, fission probability, nuclear moments, parity, nuclear size & RMS radius.',
   syllabusScope:
