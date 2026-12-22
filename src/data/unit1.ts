@@ -35,8 +35,8 @@ export const unit1: UnitData = {
             title: 'Worked Textbook Calculation — Binding Energy of ⁷Li and ³⁵Cl',
             body: [
               'Using $m_p = 1.007276\\text{ u}$ (or atomic mass $m_H = 1.007825\\text{ u}$), $m_n = 1.008665\\text{ u}$, and $1\\text{ u} = 931.5\\text{ MeV}$:',
-              'For $^7_3\\text{Li}$ ($3p, 4n$, actual mass $M = 7.01600\\text{ u}$): $\\Delta m = [3(1.007825) + 4(1.008665)] - 7.01600 = 7.058135 - 7.01600 = 0.042135\\text{ u}$. Hence $B = 0.042135 \\times 931.5 = \\mathbf{39.25\\text{ MeV}}$ and $B/A = 39.25/7 = \\mathbf{5.61\\text{ MeV/nucleon}}$.',
-              'For $^{35}_{17}\\text{Cl}$ ($17p, 18n$, actual mass $M = 34.96885\\text{ u}$): $\\Delta m = [17(1.007825) + 18(1.008665)] - 34.96885 = 0.32015\\text{ u}$, giving $B \\approx \\mathbf{298.2\\text{ MeV}}$ (or $288\\text{ MeV}$ with rounded masses) and $B/A \\approx \\mathbf{8.52\\text{ MeV/nucleon}}$.',
+              'For $^7_3\\text{Li}$ ($3p, 4n$, actual mass $M = 7.01600\\text{ u}$): $$3(1.007825) + 4(1.008665) = 7.058135\\text{ u}$$ $$\\Delta m = 7.058135 - 7.01600 = 0.042135\\text{ u}$$ Hence $B = 0.042135 \\times 931.5 = \\mathbf{39.25\\text{ MeV}}$ and $B/A = 39.25/7 = \\mathbf{5.61\\text{ MeV/nucleon}}$.',
+              'For $^{35}_{17}\\text{Cl}$ ($17p, 18n$, actual mass $M = 34.96885\\text{ u}$): $$17(1.007825) + 18(1.008665) = 35.288995\\text{ u}$$ $$\\Delta m = 35.288995 - 34.96885 = 0.32015\\text{ u}$$ giving $B \\approx \\mathbf{298.2\\text{ MeV}}$ (or $288\\text{ MeV}$ with rounded masses) and $B/A \\approx \\mathbf{8.52\\text{ MeV/nucleon}}$.',
             ],
           },
         },
