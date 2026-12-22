@@ -51,7 +51,12 @@ function plainTex(tex: string): string {
     .replace(/\\gg/g, '≫').replace(/\\ll/g, '≪').replace(/\\ge/g, '≥')
     .replace(/\\le/g, '≤').replace(/\\infty/g, '∞').replace(/\\cdot/g, '·')
     .replace(/\\dots/g, '…').replace(/\\,/g, ' ').replace(/\\;/g, ' ')
-    .replace(/[{}\\]/g, '');
+    .replace(/\\sim/g, '~').replace(/\\longrightarrow/g, '→')
+    .replace(/[{}\\]/g, '')
+    .replace(/_([0-9])/g, (_, d: string) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)])
+    .replace(/\^([0-9]+)/g, (_, ds: string) =>
+      ds.split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]).join(''))
+    .replace(/_([a-zA-Z])/g, '$1');
 }
 
 function renderLatex(tex: string, displayMode: boolean): string {
@@ -113,7 +118,8 @@ function formatInlineMarkdown(text: string): string {
       const inline = parenTex ?? inlineTex;
       const candidate = (display ?? inline ?? '').trim();
       // Guard against currency-like "$5 and $10" being eaten as math.
-      if (!candidate || /^[\d.,\s]+$/.test(candidate)) return whole;
+      if (!candidate) return whole;
+      if (/^[\d.,\s]+$/.test(candidate)) return candidate;
       const idx = mathSlots.length;
       if (display !== undefined) {
         mathSlots.push(`<div class="math-display-scroll">${renderLatex(display, true)}</div>`);

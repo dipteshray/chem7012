@@ -353,7 +353,7 @@ export const AiExamCenter: React.FC<{
         startPaper({
           title: data.paper.title || `AI CHEM7012 Written Exam (${preset}M)`,
           totalMarks: Number(data.paper.totalMarks) || Number(preset),
-          durationMinutes: Number(data.paper.durationMinutes) || (preset === '25' ? 45 : preset === '50' ? 120 : 180),
+          durationMinutes: preset === '25' ? 45 : preset === '50' ? 120 : 180,
           questions: data.paper.questions,
           source: 'ai',
         });

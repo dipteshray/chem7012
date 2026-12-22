@@ -236,7 +236,7 @@ async function handleExam(request, env) {
 
   const totalMarks = Math.min(100, Math.max(10, Number(body.totalMarks) || 50));
   const scopeLabel = String(body.scopeLabel || 'All 8 Units (Full CHEM7012 Syllabus)').slice(0, 200);
-  const syllabusContext = String(body.syllabusContext || '').slice(0, 20000);
+  const syllabusContext = String(body.syllabusContext || '').slice(0, 7000);
   const difficulty = String(body.difficulty || 'Burdwan University Standard').slice(0, 60);
 
   const prompt = `Generate a realistic University of Burdwan B.Sc. Chemistry NEP Sem VII (CHEM7012: Nuclear Analytical General) WRITTEN SUBJECTIVE QUESTION PAPER (ZERO MCQs!).
@@ -265,11 +265,11 @@ Return ONLY valid JSON (no markdown fences, no commentary) matching this exact s
       "type": "derivation",
       "question": "Full written question text with LaTeX $...$ if needed",
       "rubric": ["[1M] Key definition/starting equation", "[2M] Complete proof/final result"],
-      "modelAnswer": "Ideal exam answer in 60-120 words with key steps and LaTeX"
+      "modelAnswer": "Ideal answer in 35-60 words: key equation, steps, final result"
     }
   ]
 }
-Ensure the sum of "marks" across all questions equals EXACTLY ${totalMarks}.`;
+Keep every field SHORT (rubric max 3 items, modelAnswer max 60 words) so the JSON stays compact and valid. Use exactly this marks pattern: 25M = 2+2+3+3+5+5+5 (7 questions); 50M = 2+2+3+3+4+5+5+8+8+10 (10 questions); 75M = 2+2+3+3+4+5+5+5+8+8+10+10+10 (13 questions); scale proportionally otherwise. Ensure the sum of "marks" equals EXACTLY ${totalMarks}.`;
 
   const result = await callUpstream(
     env,
@@ -281,7 +281,7 @@ Ensure the sum of "marks" across all questions equals EXACTLY ${totalMarks}.`;
       },
       { role: 'user', content: prompt },
     ],
-    { temperature: 0.35, max_tokens: 4096 }
+    { temperature: 0.3, max_tokens: 3000 }
   );
 
   if (!result.ok) {
@@ -324,7 +324,7 @@ async function handleGrade(request, env) {
   const globalSheets = Array.isArray(body.globalSheets) ? body.globalSheets.slice(0, 14) : [];
   const perQuestionSheets =
     body.perQuestionSheets && typeof body.perQuestionSheets === 'object' ? body.perQuestionSheets : {};
-  const pdfExtractedText = String(body.pdfExtractedText || '').slice(0, 24000);
+  const pdfExtractedText = String(body.pdfExtractedText || '').slice(0, 12000);
 
   if (questions.length === 0) {
     return jsonRes({ error: 'No exam questions provided to grade.' }, 400);
@@ -332,15 +332,30 @@ async function handleGrade(request, env) {
 
   const totalMarks = questions.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
 
-  const paperText = questions
+  // Speed: only questions the student actually attempted go to the AI in
+  // full. Blank questions are scored 0 locally and merged back afterwards —
+  // sending every model answer for blank questions made grading time out.
+  const hasUploads =
+    globalSheets.length > 0 ||
+    Object.values(perQuestionSheets).some((v) => Array.isArray(v) && v.length > 0) ||
+    pdfExtractedText.length > 0;
+  const attempted = questions.filter(
+    (q) =>
+      hasUploads ||
+      String(typedAnswers[q.id] || '').trim().length > 0 ||
+      (Array.isArray(perQuestionSheets[q.id]) && perQuestionSheets[q.id].length > 0)
+  );
+  const toGrade = attempted.length ? attempted : questions;
+
+  const paperText = toGrade
     .map((q, idx) => {
       const ans = String(typedAnswers[q.id] || '').trim();
       const qImgs = Array.isArray(perQuestionSheets[q.id]) ? perQuestionSheets[q.id].length : 0;
       return [
-        `Q${idx + 1} [ID: ${q.id} | Marks: ${q.marks}M | Group: ${q.group || 'Written'}]`,
+        `Q${questions.indexOf(q) + 1} [ID: ${q.id} | Marks: ${q.marks}M]`,
         `Question: ${q.question}`,
         `Expected Rubric: ${Array.isArray(q.rubric) ? q.rubric.join(' ; ') : ''}`,
-        `Reference Model Answer: ${String(q.modelAnswer || '').slice(0, 1800)}`,
+        `Reference Model Answer: ${String(q.modelAnswer || '').slice(0, 700)}`,
         `Student Typed Answer: ${ans || '(No typed text — check attached handwritten answer sheet images/PDF if uploaded)'}`,
         qImgs > 0 ? `Student Uploaded ${qImgs} dedicated photo(s) for Q${idx + 1}.` : '',
       ]
@@ -352,7 +367,7 @@ async function handleGrade(request, env) {
   const gradingInstruction = `You are a strict yet encouraging University of Burdwan B.Sc. Chemistry (CHEM7012) Senior Examiner grading a student's COMPLETE WRITTEN ANSWER SCRIPT (${totalMarks} Marks total).
 
 Carefully read ALL typed answers AND ALL attached handwritten answer-sheet images/PDF pages (look for Q1, Q2, Q3... labels across all pages).
-Grade every single question according to University of Burdwan partial-credit standards (award step marks for correct formula, units, equations, neat diagrams, and reasoning; deduct cleanly for missing formulas, wrong units, skipped derivation steps, or unlabelled axes).
+Grade ONLY the questions listed below (blank questions are already scored 0) according to University of Burdwan partial-credit standards (award step marks for correct formula, units, equations, neat diagrams, and reasoning; deduct cleanly for missing formulas, wrong units, skipped derivation steps, or unlabelled axes).
 
 ${pdfExtractedText ? `=== EXTRACTED TEXT FROM UPLOADED PDF ===\n${pdfExtractedText}\n\n` : ''}
 === EXAM PAPER & STUDENT SUBMISSIONS ===
@@ -364,7 +379,7 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
   "totalPossible": ${totalMarks},
   "percentage": 0,
   "grade": "A / B+ / etc.",
-  "overallVerdict": "2-3 sentence encouraging examiner summary with top strength and #1 marks-boosting fix",
+  "overallVerdict": "2 sentence summary: top strength + #1 marks-boosting fix",
   "perQuestion": [
     {
       "id": "exact question id",
@@ -426,7 +441,7 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
       },
       userMessage,
     ],
-    { temperature: 0.15, max_tokens: 4096 }
+    { temperature: 0.15, max_tokens: 2200 }
   );
 
   // Graceful fallback if upstream endpoint rejects multimodal image_url payload
@@ -462,6 +477,26 @@ Return ONLY valid JSON (no markdown fences) matching this exact schema:
       502
     );
   }
+
+  // Merge blank questions back as 0 and recompute totals from per-question marks.
+  const gradedById = new Map(report.perQuestion.map((r) => [r.id, r]));
+  report.perQuestion = questions.map((q) => {
+    const r = gradedById.get(q.id);
+    if (r) return { ...r, maxMarks: Number(q.marks) || r.maxMarks || 0 };
+    return {
+      id: q.id,
+      awarded: 0,
+      maxMarks: Number(q.marks) || 0,
+      status: 'missed',
+      strengths: [],
+      missingPoints: ['No answer was submitted for this question.'],
+      examinerFeedback: 'Attempt every question — even a correct definition and starting equation earn step marks.',
+    };
+  });
+  report.totalPossible = totalMarks;
+  report.totalAwarded = report.perQuestion.reduce(
+    (acc, r) => acc + Math.min(Number(r.awarded) || 0, Number(r.maxMarks) || 0), 0);
+  report.percentage = totalMarks ? Math.round((report.totalAwarded / totalMarks) * 1000) / 10 : 0;
 
   return jsonRes({
     report,
