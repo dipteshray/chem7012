@@ -2144,3 +2144,24 @@ h4.md-h, h5.md-h { font-size: 0.94rem; }
   .ai-chat-foot { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .ai-msg-assistant .ai-msg-bubble { max-width: 100%; }
 }
+
+/* Long inline equations must never clip off-screen: scroll within the line */
+.math-inline {
+  display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  vertical-align: middle; scrollbar-width: none; padding-bottom: 2px;
+}
+.math-inline::-webkit-scrollbar { display: none; }
+.math-display-scroll { max-width: 100%; }
+.callout-box, .note-intro, .topic-card, .pyq-body { overflow-wrap: break-word; }
+
+/* Nothing may push text off-screen horizontally */
+html, body { overflow-x: clip; }
+@media (max-width: 820px) {
+  .math-inline .katex { font-size: 0.94em; }
+  .math-display-scroll .katex { font-size: 0.9em; }
+}
+
+/* Toolbar one row everywhere; footer clear of scrollbar */
+.ai-chat-toolbar { flex-wrap: nowrap !important; }
+.ai-chat-foot { padding-right: 20px; }
+body { overflow-x: clip; }

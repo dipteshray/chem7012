@@ -121,8 +121,9 @@ function formatInlineMarkdown(text: string): string {
       if (!candidate) return whole;
       if (/^[\d.,\s]+$/.test(candidate)) return candidate;
       const idx = mathSlots.length;
-      if (display !== undefined) {
-        mathSlots.push(`<div class="math-display-scroll">${renderLatex(display, true)}</div>`);
+      if (display !== undefined || candidate.length > 36) {
+        // Long equations get their own line instead of clipping sideways.
+        mathSlots.push(`<div class="math-display-scroll">${renderLatex(display ?? inline ?? '', true)}</div>`);
       } else {
         mathSlots.push(`<span class="math-inline">${renderLatex(inline ?? '', false)}</span>`);
       }

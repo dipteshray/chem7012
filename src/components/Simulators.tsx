@@ -280,11 +280,11 @@ const CountingSimulator: React.FC = () => {
       <div className="sim-metrics">
         <div className="sim-metric">
           <div className="sim-metric-val">{stats.tSB.toFixed(2)} / {stats.tB.toFixed(2)} m</div>
-          <div className="sim-metric-lbl">Optimal Split (T_S+B / T_B)</div>
+          <div className="sim-metric-lbl">Optimal Split (T<sub>S+B</sub> / T<sub>B</sub>)</div>
         </div>
         <div className="sim-metric">
           <div className="sim-metric-val">±{stats.sigEq.toFixed(2)} cpm</div>
-          <div className="sim-metric-lbl">Equal-Time SD (σ_S)</div>
+          <div className="sim-metric-lbl">Equal-Time SD (σ<sub>S</sub>)</div>
         </div>
         <div className="sim-metric">
           <div className="sim-metric-val">±{stats.sigOpt.toFixed(2)} cpm</div>

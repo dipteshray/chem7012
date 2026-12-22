@@ -43,7 +43,7 @@ export const SearchModal: React.FC<{
           unitId: u.id,
           unitNumber: u.number,
           targetId: t.id,
-          title: `${t.number} ${t.title}`,
+          title: `${t.number} ${stripMarkdown(t.title)}`,
           snippet: t.syllabusTag,
           stars: t.stars,
           badge: `Unit ${u.number} · Note`,
@@ -101,7 +101,7 @@ export const SearchModal: React.FC<{
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any syllabus topic, derivation, formula, or PYQ year (e.g. Bateman, Bethe, SEMF, LIP, 2024)..."
+            placeholder="Search topics, derivations, PYQs, years…"
           />
           <button className="icon-btn" onClick={onClose} aria-label="Close search">
             <X size={16} />
