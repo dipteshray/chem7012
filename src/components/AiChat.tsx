@@ -340,7 +340,7 @@ export const AiChat: React.FC<{
         </button>
         {variant === 'drawer' && (
           <a className="pill-btn ai-open-page" href="/ai">
-            Full AI page
+            Full page
           </a>
         )}
       </div>

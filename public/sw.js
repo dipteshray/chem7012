@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chem7012-notes-v6';
+const CACHE_NAME = 'chem7012-notes-v7';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
