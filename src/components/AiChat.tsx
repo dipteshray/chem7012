@@ -394,7 +394,7 @@ export const AiChat: React.FC<{
               sendMessage();
             }
           }}
-          placeholder="Ask any doubt — derivation, numerical, PYQ, exam structure… (Enter to send, Shift+Enter for new line)"
+          placeholder="Ask any doubt — derivation, numerical, PYQ…"
           rows={2}
           disabled={loading}
           aria-label="Ask the AI tutor"
