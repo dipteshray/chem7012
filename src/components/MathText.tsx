@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 
 declare global {
   interface Window {
@@ -59,8 +59,131 @@ function plainTex(tex: string): string {
     .replace(/_([a-zA-Z])/g, '$1');
 }
 
+
+/** Rough rendered width in glyphs: fractions count as their wider side. */
+function glyphCount(tex: string): number {
+  let s = tex.replace(/\\(text|mathrm|mathbf|mathit)\{([^{}]*)\}/g, '$2');
+  for (let i = 0; i < 4; i++) {
+    s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_m, a: string, b: string) =>
+      'x'.repeat(Math.max(a.length, b.length)));
+  }
+  s = s.replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\_^]/g, '').replace(/\s/g, '');
+  return s.length;
+}
+
+/**
+ * Long display equations: put each step on the next line (Satwik's rule)
+ * instead of hiding the right end in a sideways scroll. Splits only at
+ * top-level \implies / \qquad / ; / = / \approx, never inside braces,
+ * so fractions and \mathbf{...} blocks are untouched. Anything still too
+ * wide after splitting is shrunk to fit by fitDisplayMath below.
+ */
+/** Split at top-level separators only (never inside braces). */
+function splitAtTopLevel(tex: string, sepRe: RegExp): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    if (depth !== 0) continue;
+    const sep = tex.slice(i).match(sepRe);
+    // Never split a superscript/subscript sign (^- , ^+) or a unary sign.
+    const prev = tex.slice(0, i).trimEnd().slice(-1);
+    if (sep && (sep[1] === '+' || sep[1] === '-') && '^_=([{,'.includes(prev)) continue;
+    if (sep && i > start) {
+      parts.push(tex.slice(start, i).trim());
+      start = i;
+      i += sep[1].length - 1;
+    }
+  }
+  parts.push(tex.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+const STEP_SEP = /^(\\implies|\\qquad|\\quad|;|=|\\approx|\\le|\\ge)(?![a-zA-Z])/;
+const TERM_SEP = /^(\\pm|\\cdot|\+|-)(?![a-zA-Z])/;
+
+/**
+ * A single segment still too wide for a phone card (e.g. a whole
+ * \mathbf{t_m = ... = ...} block, where every = sits inside braces):
+ * unwrap the \mathbf{...}, split its steps/terms, rewrap each line.
+ * Plain long segments split at top-level + / - / \pm / \cdot.
+ */
+function splitWideSegment(seg: string): string[] {
+  if (glyphCount(seg) <= 48) return [seg];
+  const m = seg.match(/^(\\implies\s*|\\approx\s*|=\s*)?\\mathbf\{([\s\S]*)\}$/);
+  if (m) {
+    const prefix = (m[1] || '').trim();
+    let pieces = splitAtTopLevel(m[2], STEP_SEP);
+    if (pieces.length < 2) pieces = splitAtTopLevel(m[2], TERM_SEP);
+    if (pieces.length >= 2) {
+      return pieces.map((piece, idx) =>
+        idx === 0 && prefix ? `${prefix} \\mathbf{${piece}}` : `\\mathbf{${piece}}`);
+    }
+  }
+  const pieces = splitAtTopLevel(seg, TERM_SEP);
+  return pieces.length >= 2 ? pieces : [seg];
+}
+
+function splitLongDisplay(tex: string): string {
+  if (glyphCount(tex) <= 46) return tex;
+  if (/\\begin\{/.test(tex)) return tex;
+  let segs = splitAtTopLevel(tex, STEP_SEP);
+  if (segs.length < 2) segs = splitWideSegment(tex);
+  if (segs.length < 2) return tex;
+  segs = segs.flatMap(splitWideSegment);
+  const lines: string[] = [];
+  let line = '';
+  for (const seg of segs) {
+    const joined = line ? `${line} ${seg}` : seg;
+    if (line && glyphCount(joined) > 44) {
+      lines.push(line);
+      line = seg;
+    } else {
+      line = joined;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length < 2) return tex;
+  return `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}`;
+}
+
+/** Shrink any display equation still wider than its card so nothing hides. */
+function fitDisplayMath(root: HTMLElement | null) {
+  if (!root) return;
+  const boxes = root.classList.contains('math-display-scroll')
+    ? [root]
+    : Array.from(root.querySelectorAll<HTMLElement>('.math-display-scroll'));
+  boxes.forEach((box) => {
+    const katex = box.querySelector<HTMLElement>('.katex');
+    if (!katex) return;
+    katex.style.fontSize = '';
+    const avail = box.clientWidth;
+    const need = box.scrollWidth;
+    if (avail > 0 && need > avail) {
+      const scale = Math.max(0.5, (avail / need) * 0.98);
+      katex.style.fontSize = `${(0.9 * scale).toFixed(3)}em`;
+    }
+  });
+}
+
+/** Fit display equations now, after fonts load, and on resize/rotate. */
+function useFitDisplayMath(ref: React.RefObject<HTMLElement | null>, deps: unknown[]) {
+  useEffect(() => {
+    const fit = () => fitDisplayMath(ref.current);
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
 function renderLatex(tex: string, displayMode: boolean): string {
-  const clean = sanitizeTex(tex.trim());
+  const raw = sanitizeTex(tex.trim());
+  const clean = displayMode ? splitLongDisplay(raw) : raw;
   if (typeof window !== 'undefined' && window.katex) {
     try {
       const html = window.katex.renderToString(clean, {
@@ -140,7 +263,9 @@ export const MathText: React.FC<{ text: string; className?: string; katexReady?:
   katexReady,
 }) => {
   const html = useMemo(() => formatInlineMarkdown(text), [text, katexReady]);
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  const ref = useRef<HTMLSpanElement>(null);
+  useFitDisplayMath(ref, [html]);
+  return <span ref={ref} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
 export const FormulaBlock: React.FC<{ latex: string; katexReady?: boolean }> = ({
@@ -148,7 +273,9 @@ export const FormulaBlock: React.FC<{ latex: string; katexReady?: boolean }> = (
   katexReady,
 }) => {
   const html = useMemo(() => renderLatex(latex, true), [latex, katexReady]);
-  return <div className="math-display-scroll" dangerouslySetInnerHTML={{ __html: html }} />;
+  const ref = useRef<HTMLDivElement>(null);
+  useFitDisplayMath(ref, [html]);
+  return <div ref={ref} className="math-display-scroll" dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
 /** Block markdown for AI replies: headings, tables, lists, quotes, rules,
@@ -243,5 +370,7 @@ export const MarkdownText: React.FC<{ text: string; className?: string; katexRea
   katexReady,
 }) => {
   const html = useMemo(() => renderMarkdownBlocks(text), [text, katexReady]);
-  return <div className={`md-body ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const ref = useRef<HTMLDivElement>(null);
+  useFitDisplayMath(ref, [html]);
+  return <div ref={ref} className={`md-body ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 };
